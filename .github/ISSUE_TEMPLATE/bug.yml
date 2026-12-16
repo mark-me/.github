@@ -1,0 +1,41 @@
+name: Bug
+description: Something doesn't work as it should, or as the docs say
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the project's known issues first (in its documentation, under Project): the problem may be there already.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who notices it, and what they see.
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      description: How likely it is to bite, and how bad it is when it does. The owner of the project may change it.
+      options:
+        - High
+        - Medium
+        - Low
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release or image tag you run.
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Your setup, steps to reproduce, and lines from the log.

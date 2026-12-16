@@ -1,0 +1,5 @@
+[
+  {"name": "bug", "color": "d73a4a", "description": "Something isn't working"},
+  {"name": "feature", "color": "a2eeef", "description": "Something new the project should do"},
+  {"name": "decision", "color": "d4c5f9", "description": "Waits for a choice by the owner of the project"}
+]
