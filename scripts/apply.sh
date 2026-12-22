@@ -125,8 +125,18 @@ readme="The roadmap of $title: features, known issues and releases. Each release
 - [Roadmap]($docs/project/roadmap/)
 - [Known issues]($docs/project/known-issues/)
 - [Changelog]($docs/project/changelog/)"
-gh project edit "$number" --owner "$owner" --readme "$readme" >/dev/null
-echo "readme: links to the roadmap, the known issues and the changelog"
+# Only an empty readme is set: one the board has may say more, and is the owner's.
+have_readme=$(gql -f query="{user(login:\"$owner\"){projectV2(number:$number){readme}}}" --jq '.data.user.projectV2.readme // ""')
+if [[ -z $have_readme ]]; then
+    gh project edit "$number" --owner "$owner" --readme "$readme" >/dev/null
+    echo "readme: set, with links to the roadmap, the known issues and the changelog"
+else
+    for page in roadmap known-issues changelog; do
+        [[ $have_readme == *"/project/$page"* ]] \
+            || echo "readme: WARNING the board's readme does not link to project/$page; add it by hand"
+    done
+    echo "readme: kept the board's own"
+fi
 
 # Fields and views the playbook does not have are listed, not removed: they may hold data
 builtin='^(Title|Assignees|Status|Labels|Linked pull requests|Milestone|Repository|Reviewers|Parent issue|Sub-issues progress|Created|Updated|Closed|Issue type)$'
