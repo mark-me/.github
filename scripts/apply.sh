@@ -35,6 +35,8 @@ done
 gh repo edit "$repo" --enable-merge-commit --enable-squash-merge=false --enable-rebase-merge=false \
     --delete-branch-on-merge >/dev/null
 echo "repository: merge commits only, branches deleted after merging"
+gh api -X PUT "repos/$repo/private-vulnerability-reporting" >/dev/null
+echo "repository: private vulnerability reporting on"
 
 branch=$(gh api "repos/$repo" --jq .default_branch)
 docs="https://$owner.github.io/${repo#*/}"
@@ -44,7 +46,7 @@ if [[ -z $ruleset ]]; then
 {"name": "$branch", "target": "branch", "enforcement": "active",
  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
  "rules": [{"type": "deletion"}, {"type": "non_fast_forward"},
-           {"type": "pull_request", "parameters": {"required_approving_review_count": 0,
+           {"type": "pull_request", "parameters": {"allowed_merge_methods": ["merge"], "required_approving_review_count": 0,
             "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false,
             "require_last_push_approval": false, "required_review_thread_resolution": false}}]}
 JSON
@@ -52,6 +54,13 @@ JSON
     ruleset=$(gh api "repos/$repo/rulesets" --jq '[.[] | select(.target == "branch")][0].id')
 fi
 rules=$(gh api "repos/$repo/rulesets/$ruleset" --jq '[.rules[].type] | join(" ")')
+targets=$(gh api "repos/$repo/rulesets/$ruleset" --jq '.conditions.ref_name.include | join(" ")')
+[[ " $targets " == *" ~DEFAULT_BRANCH "* || " $targets " == *" refs/heads/$branch "* ]] \
+    || echo "ruleset: WARNING it applies to '${targets:-no branch}', not to $branch; set its target branch by hand"
+methods=$(gh api "repos/$repo/rulesets/$ruleset" \
+    --jq '[.rules[] | select(.type == "pull_request") | .parameters.allowed_merge_methods // [] | .[]] | join(" ")')
+[[ -z $methods || $methods == merge ]] \
+    || echo "ruleset: WARNING its pull request rule allows $methods; allow merge only"
 for rule in deletion non_fast_forward pull_request required_status_checks code_scanning; do
     [[ " $rules " == *" $rule "* ]] || echo "ruleset: WARNING it has no rule $rule; add it by hand (see PLAYBOOK.md)"
 done
