@@ -2,12 +2,13 @@
 
 How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 2** · 2026-12-22
+**Version 2.1** · 2026-12-22
 
 | Version | What changed |
 | ------- | ------------ |
 | 1 | First version, from Mixtape Society and Mnemosynce |
 | 2 | From the three repositories side by side. **Docs**: directory URLs with `site_url`, published on every merge, the help in the app is the user guide alone with its version, the tests on the docs, one changelog format. **GitHub**: merge commits only, branches deleted after merging, a ruleset on the main branch with every check of a pull request required; the board has only the playbook's fields and views, and a readme. **CI**: the workflows and the rules for them in [Workflows](#workflows), and [the images](#images). To come along: run `apply.sh` again, set the required checks, and bring the docs and workflows in line, one pull request per subject. |
+| 2.1 | Corrections from bringing Sleeve & Shelf along. CodeQL runs on every pull request, documentation only too, so its checks can be required. The ruleset applies to the default branch and allows merge commits only. Each repository has issue forms of its own, the shared ones with its links, a `config.yml` that links to the private report of a vulnerability and to the docs, a `SECURITY.md`, and private vulnerability reporting switched on. To come along: run `apply.sh` again, and add what is missing. |
 
 ## 1. The docs say what the project does
 
@@ -106,13 +107,15 @@ One per release on the roadmap, named `vX.Y.Z`, with the description `<Theme>. <
 - **A feature** gets an issue labelled `feature`, with the release's milestone. Its body: `**Design:** [<Feature>](<page>) · release [vX.Y.Z](<roadmap anchor>)`, a sentence that the page holds the design and the issue the work, then `## Why` and `## Done when` from the page. The page stays the design; the checklist is ticked in the issue.
 - **A known issue** gets an issue labelled `bug`, plus `decision` when it waits for a choice. Its body: what goes wrong and its impact, `**Risk:** <level> · [Known issues](<page>#<section>)`, and `**Decision:** <the question>` where there is one. It gets a milestone once it is planned in a release.
 - Links from GitHub to the docs use the site's real addresses, ending in `/` (see [directory URLs](#1-the-docs-say-what-the-project-does)).
-- A repository without issue forms of its own uses the ones in this repository: Bug and Feature, and no blank issues. The same goes for the pull request template. A repository has its own only for what is particular to it, such as browser tests or translations, and keeps the shared questions.
+- **Issue forms**: each repository has its own Bug and Feature forms, made from the ones in this repository: the same questions, with links to its own known issues, decisions, roadmap and functional design, a list of its parts, where its version is shown, and `projects:` for its board. Its `config.yml` switches blank issues off and links to the private report of a vulnerability and to the docs. The forms here are the starting point; they cannot link to a project.
+- **The pull request template** in this repository is used by every repository without its own. A repository has its own only for what is particular to it, such as browser tests or translations, and keeps the shared questions.
+- **Security**: private vulnerability reporting is switched on, and `SECURITY.md` says which versions get fixes, how to report privately, what to expect, and what is in scope.
 
 ### The repository
 
 - **Merge commits only**: no squash or rebase merging, so each commit of a pull request stays on the main branch as it was reviewed. A branch is deleted when its pull request is merged; a pull request built on it then moves to the main branch by itself.
-- **A ruleset on the main branch**: it cannot be deleted or force-pushed, a change comes only through a pull request, and every check that runs on a pull request is required, by its job name, together with the results of code scanning. A job name is unique across the workflows, so a required check names one job. A check that a pull request may skip reports success when skipped instead of not running, so it can be required.
-- `apply.sh` sets the merge settings and makes the ruleset; the required checks are set by hand, as they differ per repository.
+- **A ruleset on the main branch** (the default branch, `~DEFAULT_BRANCH`), allowing merge commits only: it cannot be deleted or force-pushed, a change comes only through a pull request, and every check that runs on a pull request is required, by its job name, together with the results of code scanning. A job name is unique across the workflows, so a required check names one job. A check that a pull request may skip reports success when skipped instead of not running, so it can be required.
+- `apply.sh` sets the merge settings, private vulnerability reporting and the ruleset; the required checks are set by hand, as they differ per repository.
 
 ### Workflows
 
@@ -120,12 +123,12 @@ One per release on the roadmap, named `vX.Y.Z`, with the description `<Theme>. <
 | -------- | ------- | ---- |
 | `tests.yml` | pull request; called by `docker-image.yml` | the linter and the tests |
 | `security.yml` | pull request; Monday 06:00; by hand; called by `docker-image.yml` | the packages that go into the image, with Trivy; libraries the pages load from a CDN, where there are any; the workflows, with zizmor; the history, with gitleaks. The weekly run also scans the published `latest` |
-| `codeql.yml` | pull request; push to the main branch; weekly | CodeQL for the languages of the repository and for the workflows |
+| `codeql.yml` | pull request; push to the main branch; weekly | CodeQL for the languages of the repository and for the workflows; on every pull request, documentation only too, as a matrix job skipped by a condition does not report the names of its checks |
 | `image-scan.yml` | pull request | builds the image for amd64 and scans it as the Docker workflow does, without publishing it |
 | `docs.yml` | pull request; push to the main branch; by hand | builds the site and the help strictly; on the main branch, publishes the site |
 | `docker-image.yml` | push to `test`; a tag `vX.Y.Z`; Monday 04:00 | see [the images](#images) |
 
-- A pull request that changes only documentation skips the tests, CodeQL and the image scan: a job `changes` asks the action `changed-paths`, and the skipped jobs report success.
+- A pull request that changes only documentation skips the tests and the image scan: a job `changes` asks the action `changed-paths`, and the skipped jobs report success.
 - Every action is pinned to a commit, with its version in a comment; Dependabot updates the Python packages, the actions and the base images weekly, minor and patch updates grouped.
 - The workflow's default permission is `contents: read`; a job that needs more asks for it. A checkout sets `persist-credentials: false`. A value from outside the repository, such as a branch name, reaches a script through `env:`, never through `${{ }}` in the script.
 - A tool the workflows install, such as Trivy or zizmor, has its version pinned in one place.
@@ -168,7 +171,7 @@ What holds in every repository, on top of the repository's own `CLAUDE.md`:
 
 ## Bringing a repository along
 
-1. Run `scripts/apply.sh <owner>/<repo> "<Project title>"` from this repository. It sets the labels and the merge settings, makes the ruleset on the main branch if there is none, makes or updates the board (status, views, readme, link to the repository), and lists what it cannot do itself: the board's workflows that are still off, rules missing from the ruleset, and fields and views the playbook does not have. Running it again is safe.
+1. Run `scripts/apply.sh <owner>/<repo> "<Project title>"` from this repository. It sets the labels, the merge settings and private vulnerability reporting, makes the ruleset on the main branch if there is none, makes or updates the board (status, views, readme, link to the repository), and lists what it cannot do itself: the board's workflows that are still off, rules missing from the ruleset, and fields and views the playbook does not have. Running it again is safe.
 2. Do by hand what it lists, and set the required checks of the ruleset: every check that runs on a pull request.
 3. Bring the workflows in line with [Workflows](#workflows) and [the images](#images).
 4. Add to the repository's `CLAUDE.md`: `Follows the playbook, version N: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md`, with what is particular to the repository (its test commands, its docs pages).
