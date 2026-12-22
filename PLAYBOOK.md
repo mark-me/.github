@@ -2,11 +2,12 @@
 
 How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 1** · 2026-12-16
+**Version 2** · 2026-12-22
 
 | Version | What changed |
 | ------- | ------------ |
 | 1 | First version, from Mixtape Society and Mnemosynce |
+| 2 | From the three repositories side by side. **Docs**: directory URLs with `site_url`, published on every merge, the help in the app is the user guide alone with its version, the tests on the docs, one changelog format. **GitHub**: merge commits only, branches deleted after merging, a ruleset on the main branch with every check of a pull request required; the board has only the playbook's fields and views, and a readme. **CI**: the workflows and the rules for them in [Workflows](#workflows), and [the images](#images). To come along: run `apply.sh` again, set the required checks, and bring the docs and workflows in line, one pull request per subject. |
 
 ## 1. The docs say what the project does
 
@@ -17,6 +18,11 @@ The documentation is a Zensical (or MkDocs) site in `docs-site/docs`. It describ
 - **No plans in the guides.** No "currently", "coming soon" or "may be added later": plans go on the roadmap or the ideas page.
 - **A strict build.** `zensical build --strict` in a copy without `docs-site/.cache`, which hides warnings.
 - A project may write its own style guide (`project/style-guide.md`) on top of this.
+- **Directory URLs**: `use_directory_urls` is left on, and `site_url` is the GitHub Pages address, so a page is at `…/user/installation/`.
+- **Published on every merge**: `docs.yml` builds the site strictly on every pull request, and publishes it to GitHub Pages on a push to the main branch. The site may then describe what is not released yet; the help in the app is what describes the version that runs.
+- **The help in the app**: the image carries the user guide alone (`docs-site/docs/user/`), not the project and developer pages, built strictly. It loads nothing from outside, so it works without internet, and says at the foot of each page which version it belongs to.
+- **Tests on the docs** check at least: the navigation names every page and only pages that exist; every picture a page shows is there; the help loads nothing from outside; the version is at the foot of the help; every environment variable the app reads is described. A project adds checks of its own.
+- **Screenshots** in the user guide are made by a script from the app with demo data, not by hand, so they can be made again when a screen changes.
 
 ## 2. The project pages
 
@@ -29,7 +35,7 @@ Under `docs-site/docs/project/`:
 | `features/<feature>.md` | One feature, in the parts below |
 | `known-issues.md` | Problems found and not fixed yet, in sections by area, as rows of *Issue · Risk · Impact · More*. **Decision** in the Issue column marks one that waits for the owner's choice. *More* links to the developer page that names it under its known gaps, and to its issue. A fixed issue leaves the page. |
 | `decisions.md` | The choices that shape the project, as `D1`, `D2`…: **Decided**, **Why**, **Rules out**, and **Checked by** when a test checks it. A change that clashes with one reconsiders it first. |
-| `changelog.md` | What changed for the user, under **Unreleased** until a release: Added, Changed, Fixed, Security, Removed |
+| `changelog.md` | What changed for the user, under **Unreleased** until a release. See [the changelog](#the-changelog) |
 | `ideas.md` | Ideas not planned in a release yet |
 
 ### A feature page
@@ -62,6 +68,29 @@ Choices still to make. A clash with a decision is named here.
 
 Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main branch), **Released** (with the release; the page then describes what was released).
 
+### The changelog
+
+The newest first; each release a level-2 heading with an anchor of its digits, and under it the kinds of change that are there, in this order:
+
+```markdown
+## 🚧 Unreleased
+
+## 📦 v1.2.0 {#v120}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-03-01
+
+### ⚠️ Update notes
+### ✨ Added
+### 🔄 Changed
+### 🐛 Fixed
+### 🔒 Security
+### 🗑️ Removed
+```
+
+**⚠️ Update notes** comes first and only when the release changes something that stays stable, with what to do. Each entry is one bullet, for the user, linking its issue where there is one.
+
 ## 3. GitHub
 
 ### Labels
@@ -76,15 +105,45 @@ One per release on the roadmap, named `vX.Y.Z`, with the description `<Theme>. <
 
 - **A feature** gets an issue labelled `feature`, with the release's milestone. Its body: `**Design:** [<Feature>](<page>) · release [vX.Y.Z](<roadmap anchor>)`, a sentence that the page holds the design and the issue the work, then `## Why` and `## Done when` from the page. The page stays the design; the checklist is ticked in the issue.
 - **A known issue** gets an issue labelled `bug`, plus `decision` when it waits for a choice. Its body: what goes wrong and its impact, `**Risk:** <level> · [Known issues](<page>#<section>)`, and `**Decision:** <the question>` where there is one. It gets a milestone once it is planned in a release.
-- Links from GitHub to the docs use the site's real addresses: a site with `use_directory_urls = false` ends them in `.html`.
-- A repository without issue forms of its own uses the ones in this repository: Bug and Feature, and no blank issues.
+- Links from GitHub to the docs use the site's real addresses, ending in `/` (see [directory URLs](#1-the-docs-say-what-the-project-does)).
+- A repository without issue forms of its own uses the ones in this repository: Bug and Feature, and no blank issues. The same goes for the pull request template. A repository has its own only for what is particular to it, such as browser tests or translations, and keeps the shared questions.
+
+### The repository
+
+- **Merge commits only**: no squash or rebase merging, so each commit of a pull request stays on the main branch as it was reviewed. A branch is deleted when its pull request is merged; a pull request built on it then moves to the main branch by itself.
+- **A ruleset on the main branch**: it cannot be deleted or force-pushed, a change comes only through a pull request, and every check that runs on a pull request is required, by its job name, together with the results of code scanning. A job name is unique across the workflows, so a required check names one job. A check that a pull request may skip reports success when skipped instead of not running, so it can be required.
+- `apply.sh` sets the merge settings and makes the ruleset; the required checks are set by hand, as they differ per repository.
+
+### Workflows
+
+| Workflow | Runs on | Does |
+| -------- | ------- | ---- |
+| `tests.yml` | pull request; called by `docker-image.yml` | the linter and the tests |
+| `security.yml` | pull request; Monday 06:00; by hand; called by `docker-image.yml` | the packages that go into the image, with Trivy; libraries the pages load from a CDN, where there are any; the workflows, with zizmor; the history, with gitleaks. The weekly run also scans the published `latest` |
+| `codeql.yml` | pull request; push to the main branch; weekly | CodeQL for the languages of the repository and for the workflows |
+| `image-scan.yml` | pull request | builds the image for amd64 and scans it as the Docker workflow does, without publishing it |
+| `docs.yml` | pull request; push to the main branch; by hand | builds the site and the help strictly; on the main branch, publishes the site |
+| `docker-image.yml` | push to `test`; a tag `vX.Y.Z`; Monday 04:00 | see [the images](#images) |
+
+- A pull request that changes only documentation skips the tests, CodeQL and the image scan: a job `changes` asks the action `changed-paths`, and the skipped jobs report success.
+- Every action is pinned to a commit, with its version in a comment; Dependabot updates the Python packages, the actions and the base images weekly, minor and patch updates grouped.
+- The workflow's default permission is `contents: read`; a job that needs more asks for it. A checkout sets `persist-credentials: false`. A value from outside the repository, such as a branch name, reaches a script through `env:`, never through `${{ }}` in the script.
+- A tool the workflows install, such as Trivy or zizmor, has its version pinned in one place.
+
+### Images
+
+- Published to `ghcr.io/<owner>/<repo>` for a release tag, for the `test` branch, and in a weekly rebuild of the newest release; never for a merge to the main branch. A release tag is built only when its commit is on the main branch.
+- **Tags**: a release `vX.Y.Z` gets `X.Y.Z` when it is pushed, and `X.Y`, `X` (from 1.0.0 on) and `latest` while it is the newest release of each; a patch for an older version moves only its own `X.Y`. The `test` branch gets `test`. A pre-release such as `v2.0.0-rc.1` gets only its own version.
+- **The weekly rebuild** builds the newest release again with the security fixes of the base image of that day, and moves `X.Y`, `X` and `latest` to it; `X.Y.Z` stays the image it was released as. It runs on the main branch, so it writes the build cache that pull requests and release tags can read.
+- Built for amd64 and arm64 (`test` for amd64 only). Each platform's image is scanned before anything is published; a HIGH or CRITICAL vulnerability that has a fix stops it.
 
 ### The project board
 
-One public project per repository, linked to it, named after the project, described as "Roadmap: features, known issues and releases".
+One public project per repository, linked to it, named after the project, described as "Roadmap: features, known issues and releases", with a readme that links to the roadmap, the known issues and the changelog on the docs site.
 
 - **Status**: Backlog, Ready, In progress, In review, Done.
 - **Views**: *Everything* (a table of all items), *Features* (a board, `label:feature`) and *Known issues* (a table, `label:bug`), each showing Title, Status, Labels, Milestone and Linked pull requests.
+- **No other fields or views**: what a release holds is its milestone, and the order of work is the roadmap's.
 - **Workflows**, switched on by hand in the board's **⋯ → Workflows** (the API can't): Item added to project → Backlog; Pull request linked to issue → In review; Item closed → Done; Pull request merged → Done; Auto-add to project with `repo:<owner>/<repo> is:issue`.
 - Grouping a view by milestone, and sorting, are set by hand as well.
 
@@ -109,9 +168,10 @@ What holds in every repository, on top of the repository's own `CLAUDE.md`:
 
 ## Bringing a repository along
 
-1. Run `scripts/apply.sh <owner>/<repo> "<Project title>"` from this repository. It sets the labels, makes or updates the board (status, views, link to the repository) and lists the workflows that are still off. Running it again is safe.
-2. Switch on the workflows it lists, by hand.
-3. Add to the repository's `CLAUDE.md`: `Follows the playbook, version N: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md`, with what is particular to the repository (its test commands, its docs pages).
-4. Bring the docs in line with the version: the project pages above, the feature pages, the links to issues. The `playbook` skill does this with an assistant.
+1. Run `scripts/apply.sh <owner>/<repo> "<Project title>"` from this repository. It sets the labels and the merge settings, makes the ruleset on the main branch if there is none, makes or updates the board (status, views, readme, link to the repository), and lists what it cannot do itself: the board's workflows that are still off, rules missing from the ruleset, and fields and views the playbook does not have. Running it again is safe.
+2. Do by hand what it lists, and set the required checks of the ruleset: every check that runs on a pull request.
+3. Bring the workflows in line with [Workflows](#workflows) and [the images](#images).
+4. Add to the repository's `CLAUDE.md`: `Follows the playbook, version N: https://github.com/mark-me/.github/blob/main/PLAYBOOK.md`, with what is particular to the repository (its test commands, its docs pages).
+5. Bring the docs in line with the version: the project pages above, the feature pages, the links to issues. The `playbook` skill does this with an assistant.
 
 A repository that says it follows an older version is brought along by reading this page's version table from there on.

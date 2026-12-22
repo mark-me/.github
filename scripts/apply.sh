@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Brings a repository's GitHub side in line with PLAYBOOK.md: its labels, and its project board
-# (status, views, link to the repository). Running it again changes only what differs.
+# Brings a repository's GitHub side in line with PLAYBOOK.md: its labels, its merge settings and
+# the ruleset on its main branch, and its project board (status, views, readme, link to the
+# repository). Running it again changes only what differs. The required checks of the ruleset
+# are set by hand: it lists the ones there are.
 #
 # Usage: scripts/apply.sh <owner>/<repo> "<Project title>"
 # Needs gh (logged in with the project scope) and jq. Works for a user's projects.
@@ -28,6 +30,33 @@ jq -c '.[]' "$here/labels.json" | while read -r label; do
         --color "$(jq -r .color <<<"$label")" --description "$(jq -r .description <<<"$label")" >/dev/null
     echo "label: $name"
 done
+
+# --- Repository --------------------------------------------------------------------------------
+gh repo edit "$repo" --enable-merge-commit --enable-squash-merge=false --enable-rebase-merge=false \
+    --delete-branch-on-merge >/dev/null
+echo "repository: merge commits only, branches deleted after merging"
+
+branch=$(gh api "repos/$repo" --jq .default_branch)
+docs="https://$owner.github.io/${repo#*/}"
+ruleset=$(gh api "repos/$repo/rulesets" --jq '[.[] | select(.target == "branch")][0].id // empty')
+if [[ -z $ruleset ]]; then
+    gh api -X POST "repos/$repo/rulesets" --input - >/dev/null <<JSON
+{"name": "$branch", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "non_fast_forward"},
+           {"type": "pull_request", "parameters": {"required_approving_review_count": 0,
+            "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false,
+            "require_last_push_approval": false, "required_review_thread_resolution": false}}]}
+JSON
+    echo "ruleset: made for $branch: no deletion, no force-push, changes by pull request"
+    ruleset=$(gh api "repos/$repo/rulesets" --jq '[.[] | select(.target == "branch")][0].id')
+fi
+rules=$(gh api "repos/$repo/rulesets/$ruleset" --jq '[.rules[].type] | join(" ")')
+for rule in deletion non_fast_forward pull_request required_status_checks code_scanning; do
+    [[ " $rules " == *" $rule "* ]] || echo "ruleset: WARNING it has no rule $rule; add it by hand (see PLAYBOOK.md)"
+done
+echo "ruleset: required checks: $(gh api "repos/$repo/rulesets/$ruleset" \
+    --jq '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | join(", ")')"
 
 # --- Project -----------------------------------------------------------------------------------
 number=$(gh project list --owner "$owner" --limit 100 --format json \
@@ -80,6 +109,22 @@ set_view() {  # name layout filter
 set_view "Everything" TABLE_LAYOUT ""
 set_view "Features" BOARD_LAYOUT "label:feature"
 set_view "Known issues" TABLE_LAYOUT "label:bug"
+
+# Readme
+readme="The roadmap of $title: features, known issues and releases. Each release is a milestone.
+
+- [Roadmap]($docs/project/roadmap/)
+- [Known issues]($docs/project/known-issues/)
+- [Changelog]($docs/project/changelog/)"
+gh project edit "$number" --owner "$owner" --readme "$readme" >/dev/null
+echo "readme: links to the roadmap, the known issues and the changelog"
+
+# Fields and views the playbook does not have are listed, not removed: they may hold data
+builtin='^(Title|Assignees|Status|Labels|Linked pull requests|Milestone|Repository|Reviewers|Parent issue|Sub-issues progress|Created|Updated|Closed|Issue type)$'
+extra_fields=$(jq -r '.fields.nodes[].name' <<<"$project" | grep -Ev "$builtin" || true)
+extra_views=$(jq -r '.views.nodes[].name' <<<"$project" | grep -Ev '^(Everything|Features|Known issues|View 1)$' || true)
+[[ -n $extra_fields ]] && echo "fields: WARNING not in the playbook, remove by hand: $(tr '\n' ',' <<<"$extra_fields" | sed 's/,$//; s/,/, /g')"
+[[ -n $extra_views ]] && echo "views: WARNING not in the playbook, remove by hand: $(tr '\n' ',' <<<"$extra_views" | sed 's/,$//; s/,/, /g')"
 
 # Workflows can't be switched on through the API
 wanted_workflows=("Item added to project" "Pull request linked to issue" "Item closed" "Pull request merged" "Auto-add to project")
