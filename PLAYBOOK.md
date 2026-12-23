@@ -2,7 +2,7 @@
 
 How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 2.2** · 2026-12-23
+**Version 2.3** · 2026-12-23
 
 | Version | What changed |
 | ------- | ------------ |
@@ -10,6 +10,7 @@ How a project of mark-me is run: its docs, its issues and its project board, and
 | 2 | From the three repositories side by side. **Docs**: directory URLs with `site_url`, published on every merge, the help in the app is the user guide alone with its version, the tests on the docs, one changelog format. **GitHub**: merge commits only, branches deleted after merging, a ruleset on the main branch with every check of a pull request required; the board has only the playbook's fields and views, and a readme. **CI**: the workflows and the rules for them in [Workflows](#workflows), and [the images](#images). To come along: run `apply.sh` again, set the required checks, and bring the docs and workflows in line, one pull request per subject. |
 | 2.1 | Corrections from bringing Sleeve & Shelf along. CodeQL runs on every pull request, documentation only too, so its checks can be required. The ruleset applies to the default branch and allows merge commits only. Each repository has issue forms of its own, the shared ones with its links, a `config.yml` that links to the private report of a vulnerability and to the docs, a `SECURITY.md`, and private vulnerability reporting switched on. To come along: run `apply.sh` again, and add what is missing. |
 | 2.2 | The heading for fixes in a changelog is 🩹 Fixed, no longer 🐛 Fixed. To come along: change the heading in `changelog.md`, in every release, and wherever the repository names it, such as its `CLAUDE.md`. |
+| 2.3 | Unused branches are cleaned up, on GitHub and in the local clone. To come along: delete the branches that are merged, and name the ones that stay in the repository's `CLAUDE.md`. |
 
 ## 1. The docs say what the project does
 
@@ -115,6 +116,7 @@ One per release on the roadmap, named `vX.Y.Z`, with the description `<Theme>. <
 ### The repository
 
 - **Merge commits only**: no squash or rebase merging, so each commit of a pull request stays on the main branch as it was reviewed. A branch is deleted when its pull request is merged; a pull request built on it then moves to the main branch by itself.
+- **No unused branches**: a branch goes once its pull request is merged, on GitHub and in the local clone. What stays is the main branch, the branches a workflow or GitHub Pages uses (such as `test`), and branches with work that is not merged; the repository's `CLAUDE.md` names the ones that stay.
 - **A ruleset on the main branch** (the default branch, `~DEFAULT_BRANCH`), allowing merge commits only: it cannot be deleted or force-pushed, a change comes only through a pull request, and every check that runs on a pull request is required, by its job name, together with the results of code scanning. A job name is unique across the workflows, so a required check names one job. A check that a pull request may skip reports success when skipped instead of not running, so it can be required.
 - `apply.sh` sets the merge settings, private vulnerability reporting and the ruleset; the required checks are set by hand, as they differ per repository.
 
@@ -168,6 +170,7 @@ What holds in every repository, on top of the repository's own `CLAUDE.md`:
 - Commit messages: each paragraph on one line, no Co-Authored-By trailer or other AI attribution. Pull requests: in English, following the pull request template, without a "Generated with" line.
 - Code, docs, interface text and pull requests in English; replies to the owner in Dutch.
 - A failing test is fixed, not retried until it passes.
+- Clean up merged branches, without asking: at the start of new work, `git fetch --prune`, then `git branch -d` for each local branch whose branch on GitHub is gone. Never `-D`: a branch that `-d` refuses, or that has no pull request, is named to the owner, who decides. A branch checked out in another worktree is left alone.
 - Every problem noticed along the way follows [the flow](#4-the-flow) at once.
 
 ## Bringing a repository along
