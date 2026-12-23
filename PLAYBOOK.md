@@ -2,13 +2,14 @@
 
 How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 2.1** · 2026-12-22
+**Version 2.2** · 2026-12-23
 
 | Version | What changed |
 | ------- | ------------ |
 | 1 | First version, from Mixtape Society and Mnemosynce |
 | 2 | From the three repositories side by side. **Docs**: directory URLs with `site_url`, published on every merge, the help in the app is the user guide alone with its version, the tests on the docs, one changelog format. **GitHub**: merge commits only, branches deleted after merging, a ruleset on the main branch with every check of a pull request required; the board has only the playbook's fields and views, and a readme. **CI**: the workflows and the rules for them in [Workflows](#workflows), and [the images](#images). To come along: run `apply.sh` again, set the required checks, and bring the docs and workflows in line, one pull request per subject. |
 | 2.1 | Corrections from bringing Sleeve & Shelf along. CodeQL runs on every pull request, documentation only too, so its checks can be required. The ruleset applies to the default branch and allows merge commits only. Each repository has issue forms of its own, the shared ones with its links, a `config.yml` that links to the private report of a vulnerability and to the docs, a `SECURITY.md`, and private vulnerability reporting switched on. To come along: run `apply.sh` again, and add what is missing. |
+| 2.2 | The heading for fixes in a changelog is 🩹 Fixed, no longer 🐛 Fixed. To come along: change the heading in `changelog.md`, in every release, and wherever the repository names it, such as its `CLAUDE.md`. |
 
 ## 1. The docs say what the project does
 
@@ -85,7 +86,7 @@ The newest first; each release a level-2 heading with an anchor of its digits, a
 ### ⚠️ Update notes
 ### ✨ Added
 ### 🔄 Changed
-### 🐛 Fixed
+### 🩹 Fixed
 ### 🔒 Security
 ### 🗑️ Removed
 ```
