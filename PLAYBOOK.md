@@ -2,7 +2,7 @@
 
 How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 2.3** · 2026-12-23
+**Version 2.4** · 2026-12-24
 
 | Version | What changed |
 | ------- | ------------ |
@@ -11,6 +11,7 @@ How a project of mark-me is run: its docs, its issues and its project board, and
 | 2.1 | Corrections from bringing Sleeve & Shelf along. CodeQL runs on every pull request, documentation only too, so its checks can be required. The ruleset applies to the default branch and allows merge commits only. Each repository has issue forms of its own, the shared ones with its links, a `config.yml` that links to the private report of a vulnerability and to the docs, a `SECURITY.md`, and private vulnerability reporting switched on. To come along: run `apply.sh` again, and add what is missing. |
 | 2.2 | The heading for fixes in a changelog is 🩹 Fixed, no longer 🐛 Fixed. To come along: change the heading in `changelog.md`, in every release, and wherever the repository names it, such as its `CLAUDE.md`. |
 | 2.3 | Unused branches are cleaned up, on GitHub and in the local clone. To come along: delete the branches that are merged, and name the ones that stay in the repository's `CLAUDE.md`. |
+| 2.4 | A problem found along the way goes on the roadmap too, next to the known issues page, its issue and the board, and the owner is asked for its milestone, with a suggestion. A serious problem in a released version can be fixed in [a hotfix](#a-hotfix). To come along: put every open known issue on the roadmap, and ask the owner for the milestone of each that has none. |
 
 ## 1. The docs say what the project does
 
@@ -33,7 +34,7 @@ Under `docs-site/docs/project/`:
 
 | Page | Holds |
 | ---- | ----- |
-| `roadmap.md` | What comes next: releases with a theme, `{#vXYZ}` anchors on their headings, and what is ruled out on purpose. Each line links to its design and issue: `… · [Design](features/<page>.md) · [#N](issue)`. ✅ marks a line on the main branch. The fixes for known issues planned in a release are listed under it. |
+| `roadmap.md` | What comes next: releases with a theme, `{#vXYZ}` anchors on their headings, and what is ruled out on purpose. Each line links to its design and issue: `… · [Design](features/<page>.md) · [#N](issue)`. ✅ marks a line on the main branch. The fixes for known issues planned in a release are listed under it; the known issues without a release are listed under **Not planned yet** (`{#not-planned}`), after the releases, so every known issue is on this page. |
 | `features/index.md` | The functional design: how to read a feature, the statuses, and a table of features by release with their issues |
 | `features/<feature>.md` | One feature, in the parts below |
 | `known-issues.md` | Problems found and not fixed yet, in sections by area, as rows of *Issue · Risk · Impact · More*. **Decision** in the Issue column marks one that waits for the owner's choice. *More* links to the developer page that names it under its known gaps, and to its issue. A fixed issue leaves the page. |
@@ -102,12 +103,12 @@ From `labels.json`: `bug`, `feature` and `decision`. `apply.sh` sets them, and r
 
 ### Milestones
 
-One per release on the roadmap, named `vX.Y.Z`, with the description `<Theme>. <docs site>/project/roadmap.html#vxyz` (or `roadmap/#vxyz` for a site with directory URLs).
+One per release on the roadmap, a hotfix too, named `vX.Y.Z`, with the description `<Theme>. <docs site>/project/roadmap.html#vxyz` (or `roadmap/#vxyz` for a site with directory URLs).
 
 ### Issues
 
 - **A feature** gets an issue labelled `feature`, with the release's milestone. Its body: `**Design:** [<Feature>](<page>) · release [vX.Y.Z](<roadmap anchor>)`, a sentence that the page holds the design and the issue the work, then `## Why` and `## Done when` from the page. The page stays the design; the checklist is ticked in the issue.
-- **A known issue** gets an issue labelled `bug`, plus `decision` when it waits for a choice. Its body: what goes wrong and its impact, `**Risk:** <level> · [Known issues](<page>#<section>)`, and `**Decision:** <the question>` where there is one. It gets a milestone once it is planned in a release.
+- **A known issue** gets an issue labelled `bug`, plus `decision` when it waits for a choice. Its body: what goes wrong and its impact, `**Risk:** <level> · [Known issues](<page>#<section>)`, and `**Decision:** <the question>` where there is one. It is on the project board, and gets the milestone the owner chooses (see [the flow](#4-the-flow)).
 - Links from GitHub to the docs use the site's real addresses, ending in `/` (see [directory URLs](#1-the-docs-say-what-the-project-does)).
 - **Issue forms**: each repository has its own Bug and Feature forms, made from the ones in this repository: the same questions, with links to its own known issues, decisions, roadmap and functional design, a list of its parts, where its version is shown, and `projects:` for its board. Its `config.yml` switches blank issues off and links to the private report of a vulnerability and to the docs. The forms here are the starting point; they cannot link to a project.
 - **The pull request template** in this repository is used by every repository without its own. A repository has its own only for what is particular to it, such as browser tests or translations, and keeps the shared questions.
@@ -155,11 +156,26 @@ One public project per repository, linked to it, named after the project, descri
 
 ## 4. The flow
 
-- **A problem is found**: a row on `known-issues.md` and a `bug` issue, in the same change, also when it waits for a decision. It is never kept only in a private list.
-- **It is planned**: a line under the release on the roadmap, and that milestone on its issue.
+- **A problem is found**, also in the middle of other work: a `bug` issue on the project board, a row on `known-issues.md` and a line on the roadmap, in the same change, also when it waits for a decision. It is never kept only in a private list.
+- **Its milestone is chosen**: the owner is asked which milestone it gets, with a suggestion and the reason for it. Problems found together are asked about together. The suggestion is the first of these that fits:
+    1. It is not in a released version, only on the main branch: the release that is being built.
+    2. It is in a released version, and its risk is High, or it loses data, opens a security hole or keeps the app from starting: [a hotfix](#a-hotfix).
+    3. The fix waits for something outside the project, such as a new version of a package: no milestone yet.
+    4. Anything else: the next planned release, or a later one whose theme it fits better.
+- **It is planned**: the milestone on its issue, and its line on the roadmap under that release. Until the owner has chosen, or when the choice is no milestone yet, the line is under **Not planned yet**.
 - **A feature is planned**: a design page, a `feature` issue with the milestone, and a line on the roadmap linking both.
-- **It is fixed or built**: one branch per fix or feature, from the main branch. The pull request says `Closes #N`; it removes the known issue's row and its known-gap line, ticks the roadmap line, updates the feature page's status, and adds the change to the changelog under Unreleased. The board moves the issue to Done when it is merged.
+- **It is fixed or built**: one branch per fix or feature, from the main branch (a hotfix starts [from a release](#a-hotfix)). The pull request says `Closes #N`; it removes the known issue's row and its known-gap line, ticks the roadmap line, updates the feature page's status, and adds the change to the changelog under Unreleased. The board moves the issue to Done when it is merged.
 - **A decision is made**: the choice goes in the issue; a lasting one goes on `decisions.md` too.
+
+### A hotfix
+
+A release with only the fix for a serious problem in a version that is out, without what is on the main branch and not released yet. The owner decides on it. It is made for the newest release; for an older one only when the owner asks.
+
+1. **Plan it**: the next patch version, such as `v1.0.1` after `v1.0.0`, as a milestone and as a heading on the roadmap with the theme *Hotfix*.
+2. **Branch from the release's tag**, not from the main branch: `git switch -c hotfix/v1.0.1 v1.0.0`. If the main branch has the fix already, bring its commits over with `git cherry-pick -x`.
+3. **Make the release commit**: the fix with its test, the version number, and a section for the version in the changelog, not under Unreleased. Nothing else. Run all the tests on this commit: the checks of the pull request test it merged with the main branch, not by itself.
+4. **Bring it to the main branch**: merge the main branch into the hotfix branch, then remove the known issue's row and tick the roadmap line, in a commit after the release commit. Open the pull request, with `Closes #N`. The fix is then in the next release as well.
+5. **Release it** once the pull request is merged: the tag goes on the release commit, not on the merge commit, which holds the unreleased work too. The merge has put the release commit on the main branch, so [its image](#images) is built. Then the GitHub release, and the milestone is closed.
 
 ## 5. Working with an AI assistant
 
@@ -171,7 +187,7 @@ What holds in every repository, on top of the repository's own `CLAUDE.md`:
 - Code, docs, interface text and pull requests in English; replies to the owner in Dutch.
 - A failing test is fixed, not retried until it passes.
 - Clean up merged branches, without asking: at the start of new work, `git fetch --prune`, then `git branch -d` for each local branch whose branch on GitHub is gone. Never `-D`: a branch that `-d` refuses, or that has no pull request, is named to the owner, who decides. A branch checked out in another worktree is left alone.
-- Every problem noticed along the way follows [the flow](#4-the-flow) at once.
+- Every problem noticed along the way follows [the flow](#4-the-flow) at once: record it, then ask the owner for its milestone, with a suggestion. Never choose the milestone or start a hotfix without that answer. The work in hand goes on meanwhile, unless the problem stands in its way.
 
 ## Bringing a repository along
 
