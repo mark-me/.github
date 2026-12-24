@@ -140,6 +140,43 @@ class CheckProject(unittest.TestCase):
         self.facts["checks"]["tests"].add("other.yml")
         self.assert_one('"tests"', "more than one workflow")
 
+    def test_the_checks_come_from_the_workflows_on_the_main_branch(self):
+        path = ".github/workflows/tests.yml"
+        texts = {
+            path: """on:
+  pull_request:
+
+jobs:
+  # Whether to run the tests
+  changes:
+    name: changes-tests
+    runs-on: x
+
+  tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - name: Not the name of a job
+
+  publish:
+    if: github.event_name == 'push'
+
+  browser:
+    strategy:
+      matrix:
+        browser: [one]
+""",
+            ".github/workflows/release.yml": "on:\n  push:\n\njobs:\n  build:\n    runs-on: x\n",
+            "CLAUDE.md": "x",
+        }
+        ran = {name: {path} for name in ("changes", "tests", "browser (one)", "removed")}
+
+        # "changes" is the old name of a job, and "removed" is not there any more
+        self.assertEqual(
+            check_project.checks(texts, ran),
+            {name: {"tests.yml"} for name in ("changes-tests", "tests", "browser (one)")},
+        )
+
     def test_a_ruleset_that_misses_a_rule_or_is_off(self):
         self.facts["rulesets"][0]["rules"] = [rule for rule in self.facts["rulesets"][0]["rules"] if rule["type"] != "deletion"]
         self.assert_one("deletion")
