@@ -1,0 +1,28 @@
+# Working in this repository
+
+What the repositories of mark-me share: the playbook, and the files and scripts that go with it. The [README](README.md) says who it is for and what it assumes. Mark owns it and decides; you work in it as an assistant.
+
+Follows the playbook, version 2.4 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form of [D4](DECISIONS.md#d4). Read both before you change anything. What follows is particular to this repository.
+
+## The repository
+
+- Main branch: `main`; it is the only branch that stays. Project board: [Playbook](https://github.com/users/mark-me/projects/5).
+- Decisions: [DECISIONS.md](DECISIONS.md). What comes next: [ROADMAP.md](ROADMAP.md). A line that is done leaves the roadmap, in the pull request that finishes it.
+- There are no milestones: a problem gets an issue and a line on the roadmap, and the owner is asked where on it.
+- What is under `.github/ISSUE_TEMPLATE/`, and the pull request template, is used by every repository of mark-me without its own. A `SECURITY.md` or `CONTRIBUTING.md` here would be too.
+
+## Changing the playbook
+
+- A change to a rule raises the version, with a line in the version table that says what a repository does to come along. A change that only words something better does not. The version above goes along.
+- The rules are read by an assistant as instructions: exact, and without jokes. The other pages may be livelier.
+- `NEW-PROJECT.md` follows the playbook and `apply.sh`: change them together.
+
+## Checks
+
+These run on every pull request ([checks.yml](.github/workflows/checks.yml), which has the versions):
+
+- `uvx --from shellcheck-py shellcheck scripts/*.sh`
+- `python3 scripts/check_links.py`
+- `uvx zizmor --offline --min-severity low .github/workflows`
+
+`apply.sh` changes settings on GitHub and has no test of its own. For this repository: `scripts/apply.sh --light mark-me/.github "Playbook"`.
