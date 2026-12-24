@@ -44,7 +44,7 @@ And for the machinery:
 
 ## 🏷️ Why it is called .github
 
-The name is not a choice but a switch. GitHub looks in a public repository with exactly this name for the files that the owner's other repositories don't have themselves: the issue forms, the pull request template, and files such as `SECURITY.md` and `CONTRIBUTING.md`. Under any other name, the forms here would work for this repository alone.
+GitHub gives this name a special meaning. When a public repository is called exactly `.github`, GitHub uses its issue forms, its pull request template, and files such as `SECURITY.md` and `CONTRIBUTING.md` for every other repository of the same owner that doesn't have its own. Under any other name, the forms here would work for this repository alone.
 
 - **A repository's own files win.** One with its own issue forms uses only those, and none from here.
 - **The rest came along.** GitHub does nothing with the playbook, the scripts, the actions or the template. They live here because this was already the place for what the projects share.
