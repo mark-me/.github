@@ -81,6 +81,32 @@ def get(path: str):
     return None if answer is None else json.loads(answer or "{}")
 
 
+def checks(texts: dict[str, str], ran: dict[str, set[str]]) -> dict[str, set[str]]:
+    """Each check of a pull request, with the names of the workflows that have it.
+
+    The workflows on the main branch say which jobs there are. Whether one with a condition runs on
+    a pull request, and what the jobs of a matrix are called, shows in what ran on the last pull
+    request that was merged. That may be from before a job got another name, so what ran counts
+    only when the workflow still has it.
+    """
+    found: dict[str, set[str]] = {}
+    for path, text in texts.items():
+        if not path.startswith(".github/workflows/") or not re.search(r"^(on:.*\bpull_request\b|  pull_request\b)", text, re.MULTILINE):
+            continue
+        always, names = set(), set()
+        # Each job is a key two spaces in, and its own keys are four spaces in
+        parts = re.split(r"^  ([\w-]+):", text.partition("\njobs:")[2], flags=re.MULTILINE)
+        for job, body in zip(parts[1::2], parts[2::2], strict=True):
+            named = re.search(r"^    name: *[\"']?(.*?)[\"']? *$", body, re.MULTILINE)
+            name = named[1] if named else job
+            names.add(name.split(" (")[0])
+            if not re.search(r"^    (if|strategy):", body, re.MULTILINE):
+                always.add(name)
+        for name in always | {name for name, paths in ran.items() if path in paths and name.split(" (")[0] in names}:
+            found.setdefault(name, set()).add(path.rsplit("/", 1)[-1])
+    return found
+
+
 def read(repository: str) -> dict:
     """Everything on GitHub that is compared with the playbook."""
     owner, name = repository.split("/")
@@ -97,7 +123,7 @@ def read(repository: str) -> dict:
     wanted = {"CLAUDE.md", "docs/ROADMAP.md", *(f"docs-site/docs/project/{page}.md" for page in ("roadmap", "known-issues"))}
     facts["texts"] = {
         path: gh("--method", "GET", "-H", "Accept: application/vnd.github.raw", f"{base}/contents/{path}?ref={branch}")
-        for path in wanted & facts["files"]
+        for path in facts["files"] if path in wanted or re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", path)
     }
     facts["alerts"] = get(f"{base}/vulnerability-alerts") is not None
     facts["security_updates"] = bool((get(f"{base}/automated-security-fixes") or {}).get("enabled"))
@@ -110,8 +136,7 @@ def read(repository: str) -> dict:
         ref["name"] for ref in facts["refs"]["nodes"]
         if ref["name"] != branch and get(f"{base}/compare/{branch}...{ref['name']}?per_page=1")["ahead_by"] == 0
     }
-    # Each check, with the workflows that have a job of that name
-    facts["checks"] = {}
+    ran: dict[str, set[str]] = {}
     for pull in facts["pullRequests"]["nodes"]:
         runs = get(f"{base}/actions/runs?event=pull_request&head_sha={pull['headRefOid']}&per_page=100")
         for run in runs["workflow_runs"]:
@@ -119,7 +144,8 @@ def read(repository: str) -> dict:
             # A skipped job may be one that never runs on a pull request, such as publishing the docs
             for job in jobs:
                 if job["conclusion"] != "skipped":
-                    facts["checks"].setdefault(job["name"], set()).add(run["path"].rsplit("/", 1)[-1])
+                    ran.setdefault(job["name"], set()).add(run["path"])
+    facts["checks"] = checks(facts["texts"], ran)
 
     linked = set(re.findall(r"/issues/(\d+)\)", "".join(facts["texts"].values())))
     open_issues = {str(issue["number"]) for issue in facts["issues"]["nodes"]}
