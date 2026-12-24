@@ -26,7 +26,10 @@ flowchart LR
 | You want to… | Go to |
 | ------------ | ----- |
 | know how things are done around here | [The playbook](PLAYBOOK.md) |
-| start something new | [Starting a project](NEW-PROJECT.md) |
+| get a new computer ready, once | [Setting up a computer](SETUP-COMPUTER.md) |
+| start a new project | [Starting a project](NEW-PROJECT.md) |
+| have an existing repository follow the playbook | [Converting a repository](EXISTING-PROJECT.md) |
+| get on with it, day by day | [Daily work](DAILY-WORK.md) |
 | know why it is like this | [Decisions](DECISIONS.md) |
 | see what comes next | [Roadmap](ROADMAP.md) |
 

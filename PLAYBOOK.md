@@ -226,7 +226,7 @@ What holds in every repository, on top of the repository's own `CLAUDE.md`:
 
 ## Bringing a repository along
 
-A new project starts with [Starting a project](NEW-PROJECT.md), which goes through these steps in the order that works for an empty repository.
+These are the steps in short. The guides go through them in the order that works: [Starting a project](NEW-PROJECT.md) for an empty repository, [Converting a repository](EXISTING-PROJECT.md) for one that exists.
 
 1. Run `scripts/apply.sh <owner>/<repo> "<Project title>"` from this repository. It sets the labels, the merge settings and private vulnerability reporting, makes the ruleset on the main branch if there is none, makes or updates the board (status, views, readme, link to the repository), and lists what it cannot do itself: the board's workflows that are still off, rules missing from the ruleset, and fields and views the playbook does not have. Running it again is safe.
 2. Do by hand what it lists, and set the required checks of the ruleset: every check that runs on a pull request.
