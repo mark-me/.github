@@ -34,7 +34,12 @@ Then start Claude Code in the folder of the repository, and ask:
 
 ## The steps
 
-1. **Compare.** Go through the playbook and note what differs. Nothing changes yet.
+1. **Compare.** Let the script list what differs. Then go through the playbook for what a script can't see, such as how the docs are written. Nothing changes yet.
+
+    ```bash
+    python3 ~/Development/dot-github/scripts/check_project.py mark-me/my-app
+    ```
+
 2. **Set up GitHub**, as in [step 3 of a new project](NEW-PROJECT.md#3-set-up-github). `apply.sh` keeps what is there, with these exceptions and warnings:
     - It changes the [labelsⓘ](GLOSSARY.md#label "A word attached to an issue that says what kind it is: bug, feature or decision."), the merge settings and the views of the board: `enhancement` becomes `feature`, and only [merge commitsⓘ](GLOSSARY.md#merge-commit "The commit that a merge adds, which joins the branch to the main branch and keeps its separate commits.") are allowed.
     - It only warns about a ruleset that exists, the statuses of a board with items, and fields and views the playbook doesn't have.

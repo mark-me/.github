@@ -21,7 +21,7 @@ New on this computer? First [set it up](SETUP-COMPUTER.md). Is there a repositor
 | 2 · Put it on GitHub | Makes the repository, and pushes the project | |
 | 3 · Set up GitHub | Runs `apply.sh`, and sets up [GitHub Pagesⓘ](GLOSSARY.md#github-pages "The service of GitHub that publishes the docs site on the internet.") and [Dependabotⓘ](GLOSSARY.md#dependabot "A service of GitHub that opens pull requests with new versions of the packages, actions and base images a project uses.") | **Switch on the [workflows of the boardⓘ](GLOSSARY.md#workflow-of-the-board "A small rule of the project board that moves issues by itself, such as: a closed issue goes to Done.") by hand** |
 | 4 · Make it yours | Fills in the pages and the forms, and opens the pull request | Say what only you know, such as what the project rules out; review and **merge** |
-| 5 · Required checks | Adds them to the [rulesetⓘ](GLOSSARY.md#ruleset "Settings on GitHub that protect a branch, such as: no merge while a check is red."), and runs `apply.sh` again | |
+| 5 · Required checks | Adds them to the [rulesetⓘ](GLOSSARY.md#ruleset "Settings on GitHub that protect a branch, such as: no merge while a check is red."), and checks that nothing differs from the [playbookⓘ](GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md.") | |
 | 6 · First [releaseⓘ](GLOSSARY.md#release "A numbered version for users, such as v1.2.0, with its own Docker image.") planned | Writes the [design pagesⓘ](GLOSSARY.md#functional-design "The pages that describe what each feature does for the user, written before it is built."), the [issuesⓘ](GLOSSARY.md#issue "An entry on GitHub for one problem or one feature, with a number such as #10.") and the [milestoneⓘ](GLOSSARY.md#milestone "The list on GitHub of the issues that belong to one release, such as v1.1.0.") | Choose what is in the release |
 | 7 · First image | Pushes to the [branchⓘ](GLOSSARY.md#branch "A separate line of work in a repository, in which changes are made without touching the approved code.") `test` | **Make the image public by hand** |
 
@@ -148,7 +148,11 @@ A required check has to pass before a pull request can be merged. You can only s
 1. Switch on **Require status checks to pass**, and add every check that ran on the pull request, by the name of its [jobⓘ](GLOSSARY.md#job "A part of a workflow that runs by itself and gives one check."). From the [templateⓘ](GLOSSARY.md#template "Files to start from, with names that are replaced by those of your own project.") these are `lint`, `tests`, `docs`, `image-scan`, `packages`, `workflows`, `secrets` and one `analyze (…)` for each language.
 2. Switch on **Require [code scanning resultsⓘ](GLOSSARY.md#code-scanning "The part of GitHub that shows what CodeQL found.")**, with the tool **[CodeQLⓘ](GLOSSARY.md#codeql "A scanner of GitHub that looks for unsafe code.")**.
 
-Run `apply.sh` again, as in step 3. It should give no warnings, and say `workflows: all on`.
+Then see whether anything is left to do. This script lists what differs from the playbook, and changes nothing:
+
+```bash
+python3 ~/Development/dot-github/scripts/check_project.py mark-me/my-app
+```
 
 ## 6. Plan the first release
 

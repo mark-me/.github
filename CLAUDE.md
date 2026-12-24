@@ -36,7 +36,9 @@ These run on every pull request ([checks.yml](.github/workflows/checks.yml), whi
 - `uvx --from shellcheck-py shellcheck scripts/*.sh actions/*.sh actions/*/*.sh`
 - `python3 scripts/check_links.py`, and `python3 scripts/glossary.py --check`: every term is marked
 - `uvx zizmor --offline --min-severity low .github/workflows actions`
-- `python3 -m unittest discover tests`, for `changed-paths`, `new_project.py` and `glossary.py`; the check also uses each shared action
+- `python3 -m unittest discover tests`, for `changed-paths` and the Python scripts; the check also uses each shared action
 - A project made from the template: its tests, linter, docs, workflows and image, as the job `template` does
+
+`check_project.py` and `apply.sh` both know the rules of the playbook that show on GitHub, such as the names of the workflows and the fields of the board. A change to such a rule goes into both.
 
 `apply.sh` changes settings on GitHub and has no test of its own. For this repository: `scripts/apply.sh --light mark-me/.github "Playbook"`.
