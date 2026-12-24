@@ -14,7 +14,7 @@ cat ~/Development/dot-github/PLAYBOOK.md
 
 ## Bringing a repository in line
 
-For a new project, follow `~/Development/dot-github/NEW-PROJECT.md` instead of the steps below.
+For a new project, follow `~/Development/dot-github/NEW-PROJECT.md` instead of the steps below. For a repository that exists and does not follow the playbook yet, follow `EXISTING-PROJECT.md` there; it starts with showing the owner what differs.
 
 1. Find the version the repository follows: a line `Follows the playbook, version N` in its `CLAUDE.md`. None means it follows none yet. Read the playbook's version table from there on: that is what to do.
 2. GitHub: run `~/Development/dot-github/scripts/apply.sh <owner>/<repo> "<Project title>"`. It is safe to run again. Pass on to the owner, in your reply, the workflows it lists as off: only they can switch them on.

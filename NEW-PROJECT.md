@@ -9,43 +9,40 @@ flowchart LR
 
 The order matters in two places: step 3 closes the main branch for direct pushes, so the first files go before it, and GitHub only knows the checks of step 5 after they have run in step 4.
 
-Is there a repository already? Then go to [An existing repository](#an-existing-repository).
+Once per project, then. New on this computer? First [set it up](SETUP-COMPUTER.md). Is there a repository already? Then [convert it](EXISTING-PROJECT.md).
 
-## 🎁 What you get for free, and what you don't
+## 🤝 Who does what
 
-| Part | How it gets into a new repository |
-| ---- | --------------------------------- |
-| Issue forms and pull request template in [`.github/`](.github) | By themselves: GitHub uses them for every repository of mark-me that has none of its own |
-| Labels, merge settings, ruleset, private vulnerability reporting, project board | `scripts/apply.sh` |
-| Workflows, actions, Dependabot, docs site, `CLAUDE.md`, `SECURITY.md` | Copied from an existing repository and changed: this repository holds no templates for them |
-| The board's workflows, the required checks, the visibility of the image | By hand on GitHub |
+You decide, Claude Code does most of the typing, and a few buttons on GitHub are yours alone.
+
+| Step | 🤖 Claude does | 🧑 You do |
+| ---- | -------------- | --------- |
+| 1 · Repository | | Choose the name, make the repository, and start Claude in it |
+| 2 · First files | Writes them, with a first test and `CLAUDE.md` | Say what the app does |
+| 3 · GitHub | Runs `apply.sh`, and sets up GitHub Pages and Dependabot | Name the board, and **switch on its workflows by hand** |
+| 4 · Docs and workflows | Copies and changes them, tries them, and opens the pull request | Say what only you know, such as what the project rules out; review and **merge** |
+| 5 · Required checks | Adds them to the ruleset, and runs `apply.sh` again | |
+| 6 · First release planned | Writes the design pages, the issues and the milestone | Choose what is in the release |
+| 7 · First image | Pushes to the branch `test` | **Make the image public by hand** |
+
+- **By hand** means that GitHub has no way for a script to do it.
+- **Claude asks first** before it commits, pushes, opens a pull request or changes settings on GitHub. It never merges.
+- **Without Claude** it works too: each step below has the commands to do it yourself.
+
+Start Claude Code in the folder of the new repository after step 1, and ask for example:
+
+> Bring this repository in line with the playbook, as a new project. Follow NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
 
 The examples start a project **My App** in the repository `my-app`, with the Python package `my_app`. The files are copied from [Sleeve & Shelf](https://github.com/mark-me/sleeve-shelf), a Python web app in a Docker image. Leave out what your project doesn't have.
 
-## 🧰 Once per computer
+## Before you start
 
-1. Install `git`, `uv`, `jq` and the [GitHub CLI](https://cli.github.com/), and give the last one access to projects and workflows:
+Get the newest playbook, and the project to copy from:
 
-    ```bash
-    gh auth login --scopes project,workflow
-    ```
-
-2. Get this repository, and the one to copy from:
-
-    ```bash
-    cd ~/Development
-    git clone https://github.com/mark-me/.github.git dot-github
-    git clone https://github.com/mark-me/sleeve-shelf.git
-    ```
-
-3. For Claude Code, link the `playbook` skill:
-
-    ```bash
-    mkdir -p ~/.claude/skills
-    ln -s ~/Development/dot-github/skills/playbook ~/.claude/skills/playbook
-    ```
-
-If you have them already, run `git pull` in both before you start a project.
+```bash
+git -C ~/Development/dot-github pull
+git clone https://github.com/mark-me/sleeve-shelf.git ~/Development/sleeve-shelf   # or git pull, when it is there
+```
 
 ## 1. Make the repository
 
@@ -206,19 +203,6 @@ git push origin main:test
 
 A tag such as `v0.1.0` on the main branch builds a release; see [the images](PLAYBOOK.md#images). After the first image, look at its **Package settings** on GitHub and set its visibility to public, or nobody else can pull it. Until there is a release, there is no image `latest`, so the weekly scan of it fails.
 
-## 🤖 With an assistant
+## And then?
 
-You don't have to type all of this yourself. With the skill linked, Claude Code can do much of it. Start it in the folder of the new repository after step 1, and ask for example:
-
-> Bring this repository in line with the playbook, as a new project. Follow NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
-
-It asks before it commits, pushes or opens a pull request. What stays for you are the choices, such as what the project rules out and what the first release holds, and what is done by hand on GitHub: the board's workflows, the required checks and merging.
-
-## An existing repository
-
-Follow [Bringing a repository along](PLAYBOOK.md#bringing-a-repository-along) in the playbook. The steps above show how to do its parts; keep in mind:
-
-- `apply.sh` keeps what is there. It changes the labels, the merge settings and the views of the board, but only warns about an existing ruleset, statuses of a board with items, and fields and views the playbook doesn't have.
-- Give `apply.sh` the exact title of a board that exists, or it makes a second one.
-- Switch off CodeQL's default setup under **Settings → Advanced Security** before you add `codeql.yml`; the two don't go together.
-- Bring it along one subject per pull request: the workflows, the docs, the issue forms. Raise the version in `CLAUDE.md` last.
+The project stands. From here on it is [daily work](DAILY-WORK.md).

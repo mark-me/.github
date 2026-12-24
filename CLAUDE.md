@@ -15,7 +15,7 @@ Follows the playbook, version 2.5 ([PLAYBOOK.md](PLAYBOOK.md)), in the light for
 
 - A change to a rule raises the version, with a line in the version table that says what a repository does to come along. A change that only words something better does not. The version above goes along.
 - The rules are read by an assistant as instructions: exact, and without jokes. The other pages may be livelier.
-- `NEW-PROJECT.md` follows the playbook and `apply.sh`: change them together.
+- The guides (`SETUP-COMPUTER.md`, `NEW-PROJECT.md`, `EXISTING-PROJECT.md`, `DAILY-WORK.md`) follow the playbook and `apply.sh`: change them together. Each is for one situation; what they share is in one of them, and the others link to it.
 
 ## The shared actions
 
