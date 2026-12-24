@@ -1,18 +1,21 @@
 # mark-me/.github
 
-Three apps: one shares mixtapes, one keeps backups, one finds every record its place on the shelf. Behind them sits one way of working, and this is where it lives.
+This [repositoryⓘ](GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") holds what Mark's app projects share:
 
-It answers the questions that come back in every project. Where does a bug go? When is a feature done? How do you fix a release while the next one is half finished? Answered once, written down, and then back to building.
+- **The [playbookⓘ](GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md.")**: the rules for running a project. For example: where a bug is recorded, when a feature is done, and how a [releaseⓘ](GLOSSARY.md#release "A numbered version for users, such as v1.2.0, with its own Docker image.") is made.
+- **[Scriptsⓘ](GLOSSARY.md#script "A small program that does a fixed series of steps, such as apply.sh.") and files that apply those rules**: a script that sets up a repository on GitHub, a [templateⓘ](GLOSSARY.md#template "Files to start from, with names that are replaced by those of your own project.") for a new project, [issue formsⓘ](GLOSSARY.md#issue-form "The form with questions that GitHub shows to someone who opens an issue."), and shared parts of the [workflowsⓘ](GLOSSARY.md#workflow "A file with work that GitHub does by itself at a set moment, such as running the tests on every pull request.").
+
+Three apps use it now: Mixtape Society, Mnemosynce and Sleeve & Shelf.
 
 ```mermaid
 flowchart LR
     P["📖 The playbook<br/>how a project is run"] --> tools --> apps
-    subgraph tools ["What puts it to work"]
+    subgraph tools ["Scripts and files that apply it"]
         direction LR
         A["🔧 apply.sh sets up GitHub"]
         T["🌱 a template for a new project"]
         F["📋 forms for issues and pull requests"]
-        S["🤖 a skill for the assistant"]
+        S["🤖 a skill: instructions for Claude Code"]
     end
     subgraph apps ["The apps"]
         direction LR
@@ -22,52 +25,55 @@ flowchart LR
     end
 ```
 
-## 🧭 Where do you want to go?
+## 🧭 Which page do you need?
+
+A word with ⓘ is a term with a fixed meaning. Point at it to see what it means, or click it for more.
 
 | You want to… | Go to |
 | ------------ | ----- |
-| know how things are done around here | [The playbook](PLAYBOOK.md) |
-| get a new computer ready, once | [Setting up a computer](SETUP-COMPUTER.md) |
-| start a new project | [Starting a project](NEW-PROJECT.md) |
-| have an existing repository follow the playbook | [Converting a repository](EXISTING-PROJECT.md) |
-| get on with it, day by day | [Daily work](DAILY-WORK.md) |
-| know why it is like this | [Decisions](DECISIONS.md) |
-| see what comes next | [Roadmap](ROADMAP.md) |
+| look up a rule | [The playbook](PLAYBOOK.md) |
+| know what a term means | [Glossary](GLOSSARY.md) |
+| prepare a new computer (once per computer) | [Setting up a computer](SETUP-COMPUTER.md) |
+| start a new project (once per project) | [Starting a project](NEW-PROJECT.md) |
+| make an existing repository follow the playbook (once per repository) | [Converting a repository](EXISTING-PROJECT.md) |
+| report a bug, build a feature or make a release | [Daily work](DAILY-WORK.md) |
+| know why a choice was made | [Decisions](DECISIONS.md) |
+| see what is planned for this repository | [Roadmap](ROADMAP.md) |
 
-And for the machinery:
+The other files:
 
-- [`.github/`](.github): the issue forms (Bug, Feature) and the pull request template that every repository without its own uses.
-- [`scripts/apply.sh`](scripts/apply.sh), with [`labels.json`](labels.json): brings a repository's labels, merge settings, private vulnerability reporting, ruleset and project board in line with the playbook.
+- [`.github/`](.github): the issue forms (Bug, Feature) and the [pull request templateⓘ](GLOSSARY.md#pull-request-template "The headings, such as What and Why, that GitHub fills in when you open a pull request.") that every repository without its own uses.
+- [`scripts/apply.sh`](scripts/apply.sh), with [`labels.json`](labels.json): sets a repository up on GitHub as the playbook says: its [labelsⓘ](GLOSSARY.md#label "A word attached to an issue that says what kind it is: bug, feature or decision."), [mergeⓘ](GLOSSARY.md#merge "Adding the changes of a pull request to the main branch.") settings, [private vulnerability reportingⓘ](GLOSSARY.md#private-vulnerability-reporting "A setting on GitHub that lets anyone report a security problem to the owner without making it public."), [project boardⓘ](GLOSSARY.md#project-board "The page on GitHub that shows the issues of a project by their status, such as In progress or Done."), and the rules that protect the [main branchⓘ](GLOSSARY.md#main-branch "The branch with the approved code, called main or master. Releases are made from it.").
 - [`template/`](template), with [`scripts/new_project.py`](scripts/new_project.py): a small app that works, to start a new project from.
-- [`actions/`](actions): the actions that the workflows of the projects share.
-- [`skills/playbook`](skills/playbook/SKILL.md): a Claude Code skill that applies the playbook; link it into `~/.claude/skills/`.
+- [`actions/`](actions): steps that the workflows of all projects use, such as installing the scanner [Trivyⓘ](GLOSSARY.md#trivy "A scanner that looks for known vulnerabilities in packages and Docker images.").
+- [`skills/playbook`](skills/playbook/SKILL.md): tells [Claude Codeⓘ](GLOSSARY.md#assistant "The AI program that works in the projects: Claude Code, which reads and changes files and runs commands when the owner asks.") when and how to use the playbook. [Setting up a computer](SETUP-COMPUTER.md) says how to install it.
 
 ## 🏷️ Why it is called .github
 
 GitHub gives this name a special meaning. When a public repository is called exactly `.github`, GitHub uses its issue forms, its pull request template, and files such as `SECURITY.md` and `CONTRIBUTING.md` for every other repository of the same owner that doesn't have its own. Under any other name, the forms here would work for this repository alone.
 
-- **A repository's own files win.** One with its own issue forms uses only those, and none from here.
-- **The rest came along.** GitHub does nothing with the playbook, the scripts, the actions or the template. They live here because this was already the place for what the projects share.
+- **A repository's own files come first.** One with its own issue forms uses only those, and none from here.
+- **For the other files the name doesn't matter.** GitHub does nothing special with the playbook, the scripts, the [actionsⓘ](GLOSSARY.md#action "A ready-made step that a workflow uses, such as installing a tool.") or the template. They are here to keep everything the projects share in one repository.
 - **There is a [`.github/`](.github) folder in it too.** Every repository can have one: it holds the workflows, and here also the shared forms.
-- **On a computer it is called `dot-github`.** A folder whose name starts with a dot is hidden, which is a pity for something you want to find.
+- **On a computer it is called `dot-github`.** A folder whose name starts with a dot is hidden, so it would be hard to find.
 
 ## 👥 Who it is for
 
-1. **Mark**, who owns the projects and would like to find everything in the same place in each of them, also after half a year away.
-2. **The AI assistant** that works in them. It reads the playbook as its instructions, and it can't read minds: a rule is written so that it can be followed without guessing.
-3. **Contributors** to a project. They meet the issue forms and the pull request template, and don't have to read the playbook. They may, of course.
+1. **Mark**, who owns the projects and wants to find everything in the same place in each of them, also after months away.
+2. **The AI assistant** that works in them. It follows the playbook as its instructions, so each rule has to say exactly what to do.
+3. **Contributors** to a project. They use the issue forms and the pull request template, and don't have to read the playbook.
 
-Just looking around? Welcome. It is not made for others to run their own projects with ([D1](DECISIONS.md#d1)), but nobody minds you reading along.
+Anyone may read it, but it is not made for other people's projects ([D1](DECISIONS.md#d1)).
 
 ## 🎒 What it assumes
 
-- A Python app in a Docker image, with `uv` for its packages and Zensical for its docs ([D2](DECISIONS.md#d2)).
+- A Python app in a [Docker imageⓘ](GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker."), with `uv` for its [packagesⓘ](GLOSSARY.md#package "Ready-made code of others that an app uses, such as Flask.") and [Zensicalⓘ](GLOSSARY.md#zensical "The program that turns the Markdown files into the docs site.") for its docs ([D2](DECISIONS.md#d2)).
 - One owner, who decides and merges.
 - A public repository under a personal GitHub account. `apply.sh` does not work for an organisation's projects.
 - No paid services.
-- No hurry: a repository comes along with a new version of the playbook when the owner wants it to. Its `CLAUDE.md` says which version it follows.
+- The owner decides when a project moves to a new version of the playbook. The project's `CLAUDE.md` says which version it follows.
 
-## 🏠 Who follows it
+## 🏠 The projects that follow it
 
 - 📼 [Mixtape Society](https://github.com/mark-me/mixtape-society): mixtapes from your own music library, to share with a link.
 - 💾 [Mnemosynce](https://github.com/mark-me/mnemosynce): snapshots of your home server, and an email when something goes wrong.
