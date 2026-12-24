@@ -136,7 +136,6 @@ grep -rniE "sleeve|shelf|discogs|mark-me/4" .github SECURITY.md docs-site
 | ---- | -------------- |
 | `.github/ISSUE_TEMPLATE/` | The links, the list of the app's parts, the examples, and `projects:` with the number of the board |
 | `.github/pull_request_template.md` | Remove it to use the shared one, unless the project has questions of its own |
-| `.github/workflows/docs.yml` | Remove `paths` under `push`, with its list: the playbook publishes the docs on every merge |
 | `.github/workflows/docker.yml`, `image-scan.yml` | The title and description of the image, and the name `sleeve-shelf:scan-…` |
 | `.github/workflows/security.yml` | The two gitleaks fingerprints and the comment above them: remove them, they are about a test of Sleeve & Shelf |
 | `.github/workflows/codeql.yml` | The languages; remove JavaScript when there is none |

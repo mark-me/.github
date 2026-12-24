@@ -1,0 +1,53 @@
+# Decisions
+
+The choices that shape this repository. A change that clashes with one reconsiders it first. The choices of a project are in its own `decisions.md`.
+
+<a id="d1"></a>
+
+## D1. For Mark's own projects
+
+**Decided** (2026-12-24): this repository serves the owner, the assistant and the contributors of his projects. Others may read it, but it is not made to be adopted.
+
+**Why**: making the method fit other people's projects takes options, explanation and support, and gives these projects nothing.
+
+**Rules out**: settings for other ways of working, support for organisations, and a docs site to present the method.
+
+<a id="d2"></a>
+
+## D2. Only Python apps with Docker
+
+**Decided** (2026-12-24): the playbook is written for one kind of project, a Python app in a Docker image.
+
+**Why**: the three projects that follow it are of that kind. Rules for one kind stay short and exact.
+
+**Rules out**: profiles for other kinds of project, such as a library or a set of server configurations. A repository of another kind may borrow from the playbook, but does not say that it follows it. This repository is the one exception ([D4](#d4)).
+
+<a id="d3"></a>
+
+## D3. Projects may depend on this repository for their workflows
+
+**Decided** (2026-12-24): what the workflows of the projects have in common may live here, once, for the projects to use. A project pins it to a commit, with its version in a comment, as it does with every action. What differs per project stays in the project.
+
+**Why**: each project has a copy of its own now, and an improvement to one does not reach the others. On 2026-12-24 only Mnemosynce's `install-trivy` retried a failed download, and only Mixtape Society's `changed-paths` noticed a file that was moved into the docs from the code. A new version of Trivy or zizmor took three pull requests.
+
+**Accepted**: a mistake here can break the checks of every project. The pin keeps that to the project that moves to the new version, where its pull request shows it.
+
+**Rules out**: a project that uses the main branch of this repository, without a pin.
+
+<a id="d4"></a>
+
+## D4. This repository follows its own playbook, in a light form
+
+**Decided** (2026-12-24): the parts that fit a repository without an app apply here too.
+
+| Applies | Does not apply |
+| ------- | -------------- |
+| Labels, merge settings, the ruleset, the project board | The docs site and the help in the app |
+| Decisions, roadmap, and an issue for every problem and every line on the roadmap | Design pages, and a page of known issues: a problem is an issue and a line on the roadmap |
+| Branches, commits, pull requests, language, and how an assistant works | Milestones, releases and hotfixes: the playbook has a version of its own |
+| Checks on pull requests, for what is here: the script, the workflows and the links | The checks of an app, its image and its packages |
+| | A changelog: the version table in the playbook says what changed |
+
+**Why**: a rule that does not work is noticed first by who has to follow it, and the projects are not asked for what this repository doesn't do itself.
+
+**Rules out**: bending the playbook to fit this repository. It is written for the projects ([D2](#d2)); what differs here is in the table above.
