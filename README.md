@@ -42,6 +42,15 @@ And for the machinery:
 - [`actions/`](actions): the actions that the workflows of the projects share.
 - [`skills/playbook`](skills/playbook/SKILL.md): a Claude Code skill that applies the playbook; link it into `~/.claude/skills/`.
 
+## 🏷️ Why it is called .github
+
+The name is not a choice but a switch. GitHub looks in a public repository with exactly this name for the files that the owner's other repositories don't have themselves: the issue forms, the pull request template, and files such as `SECURITY.md` and `CONTRIBUTING.md`. Under any other name, the forms here would work for this repository alone.
+
+- **A repository's own files win.** One with its own issue forms uses only those, and none from here.
+- **The rest came along.** GitHub does nothing with the playbook, the scripts, the actions or the template. They live here because this was already the place for what the projects share.
+- **There is a [`.github/`](.github) folder in it too.** Every repository can have one: it holds the workflows, and here also the shared forms.
+- **On a computer it is called `dot-github`.** A folder whose name starts with a dot is hidden, which is a pity for something you want to find.
+
 ## 👥 Who it is for
 
 1. **Mark**, who owns the projects and would like to find everything in the same place in each of them, also after half a year away.
