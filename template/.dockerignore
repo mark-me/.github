@@ -1,0 +1,14 @@
+# Keep the build context to what the image needs: pyproject.toml, uv.lock, README.md, src/,
+# and the sources of the documentation site, which the image carries as its help.
+.git
+.github
+.venv
+.vscode
+__pycache__
+*.py[cod]
+.pytest_cache
+docker
+docs-site/site
+docs-site/.cache
+tests
+/help/

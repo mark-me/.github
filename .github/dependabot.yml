@@ -1,5 +1,6 @@
 # Dependabot keeps the GitHub Actions up to date. They are pinned to commits: it moves the
-# commit and the version noted beside it together.
+# commit and the version noted beside it together. It does the same for the template, so a new
+# project starts with what is current.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -10,3 +11,31 @@ updates:
     groups:
       actions:
         update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/template/.github/workflows"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      template-actions:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/template"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      template-python:
+        update-types: ["minor", "patch"]
+
+  # A new Python version is done by hand, with .python-version, as in a project.
+  - package-ecosystem: "docker"
+    directory: "/template/docker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

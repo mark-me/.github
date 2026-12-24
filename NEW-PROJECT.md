@@ -1,13 +1,13 @@
 # Starting a project
 
-A new idea, an empty folder. This page takes you from there to a first image that others can run, in a repository that follows the [playbook](PLAYBOOK.md). The playbook says how a project is run and why; here are the steps, in the order that works.
+A new idea, and nothing else yet. This page takes you from there to a first image that others can run, in a repository that follows the [playbook](PLAYBOOK.md). The playbook says how a project is run and why; here are the steps, in the order that works.
 
 ```mermaid
 flowchart LR
-    A["1 · Repository"] --> B["2 · First files"] --> C["3 · GitHub"] --> D["4 · Docs and<br/>workflows"] --> E["5 · Required<br/>checks"] --> F["6 · First<br/>release planned"] --> G["7 · First image 🎉"]
+    A["1 · Make it"] --> B["2 · Put it<br/>on GitHub"] --> C["3 · Set up<br/>GitHub"] --> D["4 · Make it<br/>yours"] --> E["5 · Required<br/>checks"] --> F["6 · First<br/>release planned"] --> G["7 · First image 🎉"]
 ```
 
-The order matters in two places: step 3 closes the main branch for direct pushes, so the first files go before it, and GitHub only knows the checks of step 5 after they have run in step 4.
+The order matters in two places: step 3 closes the main branch for direct pushes, so the project is pushed before it, and GitHub only knows the checks of step 5 after they have run in step 4.
 
 Once per project, then. New on this computer? First [set it up](SETUP-COMPUTER.md). Is there a repository already? Then [convert it](EXISTING-PROJECT.md).
 
@@ -17,10 +17,10 @@ You decide, Claude Code does most of the typing, and a few buttons on GitHub are
 
 | Step | 🤖 Claude does | 🧑 You do |
 | ---- | -------------- | --------- |
-| 1 · Repository | | Choose the name, make the repository, and start Claude in it |
-| 2 · First files | Writes them, with a first test and `CLAUDE.md` | Say what the app does |
-| 3 · GitHub | Runs `apply.sh`, and sets up GitHub Pages and Dependabot | Name the board, and **switch on its workflows by hand** |
-| 4 · Docs and workflows | Copies and changes them, tries them, and opens the pull request | Say what only you know, such as what the project rules out; review and **merge** |
+| 1 · Make it | Runs the script, and tries the result | Choose the name, and say in one sentence what the app does |
+| 2 · Put it on GitHub | Makes the repository, and pushes the project | |
+| 3 · Set up GitHub | Runs `apply.sh`, and sets up GitHub Pages and Dependabot | **Switch on the workflows of the board by hand** |
+| 4 · Make it yours | Fills in the pages and the forms, and opens the pull request | Say what only you know, such as what the project rules out; review and **merge** |
 | 5 · Required checks | Adds them to the ruleset, and runs `apply.sh` again | |
 | 6 · First release planned | Writes the design pages, the issues and the milestone | Choose what is in the release |
 | 7 · First image | Pushes to the branch `test` | **Make the image public by hand** |
@@ -29,67 +29,49 @@ You decide, Claude Code does most of the typing, and a few buttons on GitHub are
 - **Claude asks first** before it commits, pushes, opens a pull request or changes settings on GitHub. It never merges.
 - **Without Claude** it works too: each step below has the commands to do it yourself.
 
-Start Claude Code in the folder of the new repository after step 1, and ask for example:
+Start Claude Code in `~/Development`, and ask for example:
 
-> Bring this repository in line with the playbook, as a new project. Follow NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
+> Start a new project with the playbook: follow NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
 
-The examples start a project **My App** in the repository `my-app`, with the Python package `my_app`. The files are copied from [Sleeve & Shelf](https://github.com/mark-me/sleeve-shelf), a Python web app in a Docker image. Leave out what your project doesn't have.
+## 1. Make the project
 
-## Before you start
-
-Get the newest playbook, and the project to copy from:
-
-```bash
-git -C ~/Development/dot-github pull
-git clone https://github.com/mark-me/sleeve-shelf.git ~/Development/sleeve-shelf   # or git pull, when it is there
-```
-
-## 1. Make the repository
+The examples make **My App**, in the repository `my-app`:
 
 ```bash
 cd ~/Development
-gh repo create mark-me/my-app --public --license mit --gitignore Python --add-readme \
-    --description "What it does, in one sentence" --clone
-cd my-app
+git -C dot-github pull
+python3 dot-github/scripts/new_project.py my-app "My App" "What it does, in one sentence"
 ```
 
-Public, because the project board and the docs site are public too.
+The folder `my-app` now holds a small app that works: the [template](template), with your names in it.
 
-## 2. Put the first files on the main branch
+| What | Where |
+| ---- | ----- |
+| A Flask app with one page and its help, and the tests | `src/my_app/`, `tests/` |
+| The user guide, the developer guide and the project pages | `docs-site/` |
+| The image, and an example for Docker Compose | `docker/` |
+| The workflows, Dependabot and the issue forms | `.github/` |
+| What the assistant, a visitor and the finder of a security problem need to know | `CLAUDE.md`, `README.md`, `SECURITY.md` |
+
+Try it, and open <http://127.0.0.1:5000>:
+
+```bash
+cd my-app
+uv run python -m pytest
+uv run python -m my_app
+```
+
+## 2. Put it on GitHub
 
 This is your last chance to push straight to the main branch. After step 3 it only takes pull requests, from you too.
 
 ```bash
-uv init --package --name my-app --python 3.13 .
-uv add --dev pytest ruff zensical mkdocstrings-python
-mkdir tests
-```
-
-Then make these:
-
-- **A first test** in `tests/`. Without any test, `pytest` fails, and so does the check in step 5.
-- **`CLAUDE.md`**, with the version at the top of the playbook:
-
-    ```markdown
-    # Working in this repository
-
-    My App does … . Mark owns it and decides; you work in it as an assistant.
-
-    Follows the playbook, version N ([PLAYBOOK.md](https://github.com/mark-me/.github/blob/main/PLAYBOOK.md)). Read it before you change anything. What follows is particular to this repository.
-
-    - Main branch: `main`. Project board: (added in step 3).
-    - Branches that stay: `main` and `test`. Others go once merged.
-    - Tests: `uv run python -m pytest` and `uv run python -m ruff check src tests`.
-    - Docs: `uv run python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`.
-    ```
-
-Commit and push:
-
-```bash
 git add .
 git commit -m "Start the project"
-git push
+gh repo create mark-me/my-app --public --description "What it does, in one sentence" --source . --push
 ```
+
+Public, because the project board and the docs site are public too. The docs workflow fails on this first push: there is no site to publish to until step 3.
 
 ## 3. Set up GitHub
 
@@ -99,14 +81,15 @@ git push
     ~/Development/dot-github/scripts/apply.sh mark-me/my-app "My App"
     ```
 
-    It prints the address of the board, which ends in its number. Put the address in `CLAUDE.md` in step 4. Two warnings are expected now: the ruleset has no `required_status_checks` and no `code_scanning` yet. They come in step 5.
+    It prints the address of the board, which ends in its number. You need both in step 4. Two warnings are expected now: the ruleset has no `required_status_checks` and no `code_scanning` yet. They come in step 5.
 
 2. Switch on the workflows it lists, in the board's **⋯ → Workflows**. The settings are under [The project board](PLAYBOOK.md#the-project-board).
 
-3. Let GitHub Pages publish what the docs workflow builds, and link the site from the repository:
+3. Let GitHub Pages publish what the docs workflow builds, publish it for the first time, and link the site from the repository:
 
     ```bash
     gh api -X POST repos/mark-me/my-app/pages -f build_type=workflow
+    gh workflow run docs.yml --repo mark-me/my-app
     gh repo edit mark-me/my-app --homepage https://mark-me.github.io/my-app/
     ```
 
@@ -117,41 +100,27 @@ git push
     gh api -X PUT repos/mark-me/my-app/automated-security-fixes
     ```
 
-## 4. Add the docs and the workflows
+## 4. Make it yours
 
 On a branch, as every change from here on:
 
 ```bash
-git switch -c ci/playbook
-from=~/Development/sleeve-shelf
-cp -r "$from/.github" .
-cp "$from/SECURITY.md" .
-mkdir -p docs-site/docs/user docs-site/docs/developer docs-site/docs/project/features
-cp "$from/docs-site/zensical.toml" "$from/docs-site/build_help.py" docs-site/
+git switch -c docs/first-content
 ```
 
-Your new project now thinks it is a record cabinet. This finds most of what gives it away:
+The script knows the names, not what the app is about. Fill in:
 
-```bash
-grep -rniE "sleeve|shelf|discogs|mark-me/4" .github SECURITY.md docs-site
-```
+- **The board**, with the number at the end of its address (here 7). New issues then land on it by themselves:
 
-| File | What to change |
-| ---- | -------------- |
-| `.github/ISSUE_TEMPLATE/` | The links, the list of the app's parts, the examples, and `projects:` with the number of the board |
-| `.github/pull_request_template.md` | Remove it to use the shared one, unless the project has questions of its own |
-| `.github/workflows/docker.yml`, `image-scan.yml` | The title and description of the image, and the name `sleeve-shelf:scan-…` |
-| `.github/workflows/security.yml` | The two gitleaks fingerprints and the comment above them: remove them, they are about a test of Sleeve & Shelf |
-| `.github/workflows/codeql.yml` | The languages; remove JavaScript when there is none |
-| `SECURITY.md` | The name, the links, the versions that get fixes, and what is in scope |
-| `docs-site/zensical.toml` | The name, addresses, description and copyright, `nav`, and the stylesheets, scripts and pictures it names that you don't copy |
-| `docs-site/build_help.py` | The name of the app, and `PARTS`: only the folders your `docs-site/docs` has, such as `("user",)` |
+    ```bash
+    sed -i '/^labels:/a projects: ["mark-me/7"]' .github/ISSUE_TEMPLATE/{bug,feature}.yml
+    ```
 
-Then write or make:
-
-- **The docs pages**: `index.md`, the first page of the user guide and of the developer guide, and [the project pages](PLAYBOOK.md#2-the-project-pages): `roadmap.md`, `known-issues.md`, `decisions.md`, `changelog.md`, `ideas.md` and `features/index.md`. A page may be short, but each one is in `nav`.
-- **The tests on the docs**, `tests/test_docs.py` and `tests/test_help.py`. Start from those of Sleeve & Shelf and keep what holds for every project, as listed under [the docs](PLAYBOOK.md#1-the-docs-say-what-the-project-does). `docs.yml` runs `test_docs.py`.
-- **`docker/Dockerfile`**, for the image. Without an image, remove `docker.yml` and `image-scan.yml`, the `image` job of `security.yml`, and the `docker` part of `dependabot.yml`.
+    And in `CLAUDE.md`, after the main branch: `Project board: [My App](https://github.com/users/mark-me/projects/7).`
+- **The parts of the app**, in the list under **Where** of both issue forms.
+- **`SECURITY.md`**: what is in scope, once the app holds something worth protecting.
+- **The docs pages**: what the app is for in `index.md`, and what you have [decided](PLAYBOOK.md#2-the-project-pages) or ruled out already. The rest can wait until there is something to say.
+- **`.github/workflows/codeql.yml`**: add `javascript-typescript` to the languages once there is JavaScript.
 
 Try it on your own computer first; that is quicker than waiting for GitHub to say the same:
 
@@ -159,25 +128,24 @@ Try it on your own computer first; that is quicker than waiting for GitHub to sa
 uv run python -m pytest
 uv run python -m ruff check src tests
 (cd docs-site && uv run python -m zensical build --strict)
-(cd docs-site && uv run python build_help.py --strict /tmp/my-app-help)
 ```
 
 Push the branch and open the pull request:
 
 ```bash
 git add .
-git commit -m "Add the docs and the workflows of the playbook"
-git push -u origin ci/playbook
+git commit -m "Say what the app is for"
+git push -u origin docs/first-content
 gh pr create
 ```
 
-Merge it once every check is green. That publishes the docs site for the first time, so go and have a look at `https://mark-me.github.io/my-app/`.
+Merge it once every check is green, and have a look at `https://mark-me.github.io/my-app/`.
 
 ## 5. Require the checks
 
 GitHub knows the names of the checks now that they have run. Under **Settings → Rules → Rulesets**, open the ruleset on the main branch:
 
-1. Switch on **Require status checks to pass**, and add every check that ran on the pull request, by the name of its job. For the workflows of Sleeve & Shelf these are `lint`, `tests`, `docs`, `image-scan`, `packages`, `workflows`, `secrets` and one `analyze (…)` for each language.
+1. Switch on **Require status checks to pass**, and add every check that ran on the pull request, by the name of its job. From the template these are `lint`, `tests`, `docs`, `image-scan`, `packages`, `workflows`, `secrets` and one `analyze (…)` for each language.
 2. Switch on **Require code scanning results**, with the tool **CodeQL**.
 
 Run `apply.sh` again, as in step 3. It should give no warnings, and say `workflows: all on`.
@@ -201,7 +169,7 @@ A push to the branch `test` builds the image with the tag `test`:
 git push origin main:test
 ```
 
-A tag such as `v0.1.0` on the main branch builds a release; see [the images](PLAYBOOK.md#images). After the first image, look at its **Package settings** on GitHub and set its visibility to public, or nobody else can pull it. Until there is a release, there is no image `latest`, so the weekly scan of it fails.
+A tag such as `v0.1.0` on the main branch builds a release; see [the images](PLAYBOOK.md#images). After the first image, look at its **Package settings** on GitHub and set its visibility to public, or nobody else can pull it.
 
 ## And then?
 

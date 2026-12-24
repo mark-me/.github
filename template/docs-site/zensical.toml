@@ -1,0 +1,100 @@
+[project]
+site_name = "My App"
+site_url = "https://mark-me.github.io/my-app/"
+site_description = "What it does, in one sentence"
+docs_dir = "docs"
+site_dir = "site"
+copyright = "MIT License"
+
+repo_url = "https://github.com/mark-me/my-app"
+repo_name = "mark-me/my-app"
+edit_uri = "edit/main/docs-site/docs/"
+
+# Every page is named here (tests/test_docs.py). The app serves the part "User guide" as its
+# help (build_help.py).
+nav = [
+  { "Home" = "index.md" },
+  { "User guide" = [
+    "user/index.md",
+    "user/installation.md",
+  ] },
+  { "Developer guide" = [
+    "developer/index.md",
+  ] },
+  { "Project" = [
+    "project/roadmap.md",
+    "project/known-issues.md",
+    "project/decisions.md",
+    "project/changelog.md",
+    "project/ideas.md",
+    { "Functional design" = [
+      "project/features/index.md",
+    ] },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "announce.dismiss",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+# The system's own fonts, rather than Inter from Google Fonts: nothing from outside.
+font = false
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.mark = {}
+# The theme loads Mermaid from outside, so not in the user guide, which has to work offline.
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}

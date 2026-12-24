@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# The documentation site, and the help build_help.py makes by default
+docs-site/site/
+docs-site/.cache/
+/help/
+
+# Settings and secrets of this computer
+.env

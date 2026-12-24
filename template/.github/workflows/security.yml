@@ -1,0 +1,151 @@
+name: Security scan
+
+# Checks the Python packages the app runs on for known vulnerabilities, with Trivy. A HIGH or
+# CRITICAL vulnerability that has a fix fails the run; the full list, every severity, is
+# always in the log. The Docker workflow calls this scan too, and builds no image when it
+# fails. It also runs weekly: new vulnerabilities are found in packages that did not change.
+#
+# Only what goes into the image is scanned: the packages uv.lock pins for the app, without
+# the development tools. And Trivy runs in an empty folder holding just that list, so no
+# .trivyignore or trivy.yaml from the checkout — which a pull request could add to hide a
+# finding — is ever read.
+#
+# The workflows themselves are checked with zizmor: permissions, credentials, injection through
+# expressions. The whole git history is checked for committed secrets, such as keys and tokens,
+# with gitleaks.
+#
+# The weekly run also scans the published image, :latest: its Debian packages get new
+# vulnerabilities while the image stays the same. The Docker workflow scans each image it
+# builds before publishing it.
+#
+# It runs on every pull request, not also on each push to its branch, which would scan the same
+# commit twice; test and the release tags are scanned by the Docker workflow, which calls this one.
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  ZIZMOR_VERSION: "1.33.1"
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install Trivy
+        uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+
+      - name: List the packages that go into the image
+        run: |
+          mkdir "$RUNNER_TEMP/scan"
+          uv export --frozen --no-dev --no-hashes --no-emit-project \
+            --format requirements-txt -o "$RUNNER_TEMP/scan/requirements.txt"
+
+      - name: List every known vulnerability
+        working-directory: ${{ runner.temp }}/scan
+        run: trivy fs --scanners vuln --format table --exit-code 0 .
+
+      - name: Fail on a HIGH or CRITICAL vulnerability that has a fix
+        working-directory: ${{ runner.temp }}/scan
+        # One without a fix cannot be resolved by updating; it is listed above.
+        run: trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table --exit-code 1 .
+
+  # The workflows themselves: permissions, credentials, injection through expressions. Rules
+  # that are switched off are in .github/zizmor.yml, with the reason.
+  workflows:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check the workflows with zizmor
+        run: uvx zizmor==${{ env.ZIZMOR_VERSION }} --offline --min-severity low .github/workflows
+
+  # Committed secrets, in the whole history.
+  secrets:
+    runs-on: ubuntu-latest
+    # The scan takes seconds; anything that hangs fails here rather than after six hours
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, not only the last commit
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        uses: mark-me/.github/actions/install-gitleaks@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+
+      # With gitleaks' own rules, from a folder of its own: a .gitleaks.toml or .gitleaksignore
+      # in the checkout, or a gitleaks:allow comment, could hide a finding, as a pull request
+      # can add them. The log shows where a secret is, never the secret itself.
+      #
+      # A finding known not to be a secret goes into the empty .gitleaksignore, by fingerprint
+      # (commit, file, rule, line) and with the reason here, so it covers that one line of that
+      # one commit and nothing that comes later.
+      - name: Check the history for secrets with gitleaks
+        run: |
+          mkdir "$RUNNER_TEMP/gitleaks"
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks/gitleaks.toml"
+          touch "$RUNNER_TEMP/gitleaks/.gitleaksignore"
+          gitleaks git --no-banner --redact --verbose \
+            --config "$RUNNER_TEMP/gitleaks/gitleaks.toml" \
+            --gitleaks-ignore-path "$RUNNER_TEMP/gitleaks" \
+            --ignore-gitleaks-allow .
+
+  image:
+    # Weekly and by hand only; when the Docker workflow calls this one, it scans the new image
+    # itself. github.workflow is the caller's name then, also when the call is from its weekly run.
+    if: >-
+      github.workflow == 'Security scan' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install Trivy
+        uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+
+      - name: Fail on a HIGH or CRITICAL vulnerability that has a fix
+        working-directory: ${{ runner.temp }}
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ -z $(git -C "$GITHUB_WORKSPACE" tag -l 'v*.*.*') ]]; then
+            echo "No release yet, so no image to scan"
+            exit 0
+          fi
+          mkdir scan-image && cd scan-image
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table \
+            --exit-code 1 "ghcr.io/${{ github.repository }}:latest"

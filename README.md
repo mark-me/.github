@@ -10,6 +10,7 @@ flowchart LR
     subgraph tools ["What puts it to work"]
         direction LR
         A["🔧 apply.sh sets up GitHub"]
+        T["🌱 a template for a new project"]
         F["📋 forms for issues and pull requests"]
         S["🤖 a skill for the assistant"]
     end
@@ -37,6 +38,7 @@ And for the machinery:
 
 - [`.github/`](.github): the issue forms (Bug, Feature) and the pull request template that every repository without its own uses.
 - [`scripts/apply.sh`](scripts/apply.sh), with [`labels.json`](labels.json): brings a repository's labels, merge settings, private vulnerability reporting, ruleset and project board in line with the playbook.
+- [`template/`](template), with [`scripts/new_project.py`](scripts/new_project.py): a small app that works, to start a new project from.
 - [`actions/`](actions): the actions that the workflows of the projects share.
 - [`skills/playbook`](skills/playbook/SKILL.md): a Claude Code skill that applies the playbook; link it into `~/.claude/skills/`.
 
