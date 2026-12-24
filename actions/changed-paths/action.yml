@@ -1,0 +1,36 @@
+name: Changed paths
+description: >-
+  Whether the run has to test code: false only for a pull request that changes nothing but
+  documentation, true otherwise.
+
+# A job that runs the tests or the image scan asks this first, and is skipped when the answer
+# is false. A skipped job reports success, so a required check is not left waiting, as it would
+# be with a paths filter on the workflow's trigger. What a change to the documentation can
+# break, the docs workflow of the project checks on every pull request.
+#
+# The caller checks out the pull request with fetch-depth: 0. The rules are in changed-paths.sh.
+
+inputs:
+  documentation:
+    description: >-
+      The files that count as documentation, a pattern per line; a * also matches a /. The
+      Markdown files in the repository's root always count. Anything else is code.
+    required: false
+    default: |
+      docs-site/docs/*
+      docs-site/zensical.toml
+
+outputs:
+  code:
+    description: "'true' when the run has to test code, 'false' for documentation only."
+    value: ${{ steps.paths.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - id: paths
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        DOCUMENTATION: ${{ inputs.documentation }}
+      run: bash "$GITHUB_ACTION_PATH/changed-paths.sh"

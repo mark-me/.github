@@ -34,6 +34,7 @@ And for the machinery:
 
 - [`.github/`](.github): the issue forms (Bug, Feature) and the pull request template that every repository without its own uses.
 - [`scripts/apply.sh`](scripts/apply.sh), with [`labels.json`](labels.json): brings a repository's labels, merge settings, private vulnerability reporting, ruleset and project board in line with the playbook.
+- [`actions/`](actions): the actions that the workflows of the projects share.
 - [`skills/playbook`](skills/playbook/SKILL.md): a Claude Code skill that applies the playbook; link it into `~/.claude/skills/`.
 
 ## 👥 Who it is for

@@ -1,0 +1,20 @@
+name: Install gitleaks
+description: A fixed release of gitleaks, checked against its published checksum.
+
+inputs:
+  # The one place the gitleaks version is set, for every project that uses this action.
+  version:
+    description: The gitleaks release, without the v.
+    required: false
+    default: "8.30.1"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        bash "$GITHUB_ACTION_PATH/../install-release.sh" gitleaks \
+          "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION" \
+          "gitleaks_${VERSION}_linux_x64.tar.gz" "gitleaks_${VERSION}_checksums.txt"

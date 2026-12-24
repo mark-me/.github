@@ -1,0 +1,6 @@
+# zizmor checks the workflows and the actions (checks.yml).
+rules:
+  # Suggests '$/...' instead of './...' for this repository's own actions. The './' form is the
+  # documented one and says the same; this is style, not a risk.
+  self-repository:
+    disable: true
