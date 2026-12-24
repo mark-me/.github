@@ -1,6 +1,10 @@
 # Playbook
 
-How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
+How a project of mark-me is run: its docs, its issues and its project board, and how an AI assistant works in it. The idea behind all of it: whoever opens a project after half a year, person or assistant, can see what it does, what is wrong with it and what comes next, without having to ask.
+
+In a hurry? [The flow](#4-the-flow) is the heart of it. The rest says where things go.
+
+One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
 **Version 2.4** · 2026-12-24
 
@@ -155,6 +159,23 @@ One public project per repository, linked to it, named after the project, descri
 - Grouping a view by milestone, and sorting, are set by hand as well.
 
 ## 4. The flow
+
+What happens to a problem, from the moment someone frowns at the screen:
+
+```mermaid
+flowchart TD
+    F["🐛 A problem is found"] --> R["Record it: issue, known issues, roadmap"]
+    R --> Q1{"Only on the<br/>main branch?"}
+    Q1 -- yes --> N["The release being built"]
+    Q1 -- no --> Q2{"Serious?"}
+    Q2 -- yes --> H["🚑 A hotfix"]
+    Q2 -- no --> Q3{"Waiting for something<br/>outside the project?"}
+    Q3 -- yes --> W["Not planned yet"]
+    Q3 -- no --> P["The next release,<br/>or a later one that fits better"]
+    N & H & W & P --> O["The owner chooses the milestone"]
+```
+
+The picture shows how the suggestion for the milestone is made; the rules below are what counts.
 
 - **A problem is found**, also in the middle of other work: a `bug` issue on the project board, a row on `known-issues.md` and a line on the roadmap, in the same change, also when it waits for a decision. It is never kept only in a private list.
 - **Its milestone is chosen**: the owner is asked which milestone it gets, with a suggestion and the reason for it. Problems found together are asked about together. The suggestion is the first of these that fits:
