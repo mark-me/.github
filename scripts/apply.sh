@@ -4,12 +4,21 @@
 # repository). Running it again changes only what differs. The required checks of the ruleset
 # are set by hand: it lists the ones there are.
 #
-# Usage: scripts/apply.sh <owner>/<repo> "<Project title>"
+# Usage: scripts/apply.sh [--light] <owner>/<repo> "<Project title>"
+#   --light: for this repository itself, which has no app and no docs site (DECISIONS.md, D4).
+#            The board's readme links to the files in the repository, and code scanning is not
+#            asked for.
 # Needs gh (logged in with the project scope) and jq. Works for a user's projects.
 set -euo pipefail
 
-repo=${1:?usage: apply.sh <owner>/<repo> "<Project title>"}
-title=${2:?usage: apply.sh <owner>/<repo> "<Project title>"}
+usage='usage: apply.sh [--light] <owner>/<repo> "<Project title>"'
+light=false
+if [[ ${1:-} == --light ]]; then
+    light=true
+    shift
+fi
+repo=${1:?$usage}
+title=${2:?$usage}
 owner=${repo%%/*}
 here=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -61,7 +70,9 @@ methods=$(gh api "repos/$repo/rulesets/$ruleset" \
     --jq '[.rules[] | select(.type == "pull_request") | .parameters.allowed_merge_methods // [] | .[]] | join(" ")')
 [[ -z $methods || $methods == merge ]] \
     || echo "ruleset: WARNING its pull request rule allows $methods; allow merge only"
-for rule in deletion non_fast_forward pull_request required_status_checks code_scanning; do
+wanted_rules=(deletion non_fast_forward pull_request required_status_checks)
+$light || wanted_rules+=(code_scanning)
+for rule in "${wanted_rules[@]}"; do
     [[ " $rules " == *" $rule "* ]] || echo "ruleset: WARNING it has no rule $rule; add it by hand (see PLAYBOOK.md)"
 done
 echo "ruleset: required checks: $(gh api "repos/$repo/rulesets/$ruleset" \
@@ -82,8 +93,7 @@ echo "project: $title is https://github.com/users/$owner/projects/$number, publi
 project=$(gql -f query="{user(login:\"$owner\"){projectV2(number:$number){id
     items(first:1){totalCount}
     fields(first:50){nodes{... on ProjectV2FieldCommon{id name} ... on ProjectV2SingleSelectField{options{name}}}}
-    views(first:50){nodes{id name}}
-    workflows(first:20){nodes{name enabled}}}}}" --jq .data.user.projectV2)
+    views(first:50){nodes{id name}}}}}" --jq .data.user.projectV2)
 project_id=$(jq -r .id <<<"$project")
 field() { jq -r --arg n "$1" '.fields.nodes[] | select(.name == $n) | .id' <<<"$project"; }
 
@@ -120,20 +130,31 @@ set_view "Features" BOARD_LAYOUT "label:feature"
 set_view "Known issues" TABLE_LAYOUT "label:bug"
 
 # Readme
-readme="The roadmap of $title: features, known issues and releases. Each release is a milestone.
+if $light; then
+    files="https://github.com/$repo/blob/$branch"
+    pages=("$files/ROADMAP.md" "$files/DECISIONS.md")
+    readme="The roadmap of $title: what comes next, and the problems found.
 
-- [Roadmap]($docs/project/roadmap/)
-- [Known issues]($docs/project/known-issues/)
-- [Changelog]($docs/project/changelog/)"
+- [Roadmap](${pages[0]})
+- [Decisions](${pages[1]})"
+else
+    pages=("$docs/project/roadmap" "$docs/project/known-issues" "$docs/project/changelog")
+    readme="The roadmap of $title: features, known issues and releases. Each release is a milestone.
+
+- [Roadmap](${pages[0]}/)
+- [Known issues](${pages[1]}/)
+- [Changelog](${pages[2]}/)"
+fi
 # Only an empty readme is set: one the board has may say more, and is the owner's.
 have_readme=$(gql -f query="{user(login:\"$owner\"){projectV2(number:$number){readme}}}" --jq '.data.user.projectV2.readme // ""')
 if [[ -z $have_readme ]]; then
     gh project edit "$number" --owner "$owner" --readme "$readme" >/dev/null
-    echo "readme: set, with links to the roadmap, the known issues and the changelog"
+    echo "readme: set, with links to ${pages[*]##*/}"
 else
-    for page in roadmap known-issues changelog; do
-        [[ $have_readme == *"/project/$page"* ]] \
-            || echo "readme: WARNING the board's readme does not link to project/$page; add it by hand"
+    for page in "${pages[@]}"; do
+        # The part after the address, as an older readme may write the address differently
+        [[ $have_readme == *"/${page##*/}"* ]] \
+            || echo "readme: WARNING the board's readme does not link to $page; add it by hand"
     done
     echo "readme: kept the board's own"
 fi
@@ -145,11 +166,14 @@ extra_views=$(jq -r '.views.nodes[].name' <<<"$project" | grep -Ev '^(Everything
 [[ -n $extra_fields ]] && echo "fields: WARNING not in the playbook, remove by hand: $(tr '\n' ',' <<<"$extra_fields" | sed 's/,$//; s/,/, /g')"
 [[ -n $extra_views ]] && echo "views: WARNING not in the playbook, remove by hand: $(tr '\n' ',' <<<"$extra_views" | sed 's/,$//; s/,/, /g')"
 
-# Workflows can't be switched on through the API
+# Workflows can't be switched on through the API. Read here, not with the rest of the project:
+# replacing the statuses of a new board switches off the workflows that set one.
+workflows=$(gql -f query="{user(login:\"$owner\"){projectV2(number:$number){workflows(first:20){nodes{name enabled}}}}}" \
+    --jq .data.user.projectV2.workflows.nodes)
 wanted_workflows=("Item added to project" "Pull request linked to issue" "Item closed" "Pull request merged" "Auto-add to project")
 off=()
 for w in "${wanted_workflows[@]}"; do
-    [[ $(jq -r --arg n "$w" '.workflows.nodes[] | select(.name == $n) | .enabled' <<<"$project") == true ]] || off+=("$w")
+    [[ $(jq -r --arg n "$w" '.[] | select(.name == $n) | .enabled' <<<"$workflows") == true ]] || off+=("$w")
 done
 if ((${#off[@]})); then
     echo "workflows: switch these on by hand in the board's ⋯ → Workflows (see PLAYBOOK.md):"

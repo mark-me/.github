@@ -1,0 +1,64 @@
+name: Checks
+
+# What is in this repository, checked on every pull request: the script, the links between the
+# files, and this workflow itself. Each job is a required check of the ruleset on main.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  SHELLCHECK_VERSION: "0.12.0.1"
+  ZIZMOR_VERSION: "1.33.1"
+
+# A newer push to a pull request stops the run of the older one.
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check the shell scripts with ShellCheck
+        run: uvx --from "shellcheck-py==$SHELLCHECK_VERSION" shellcheck scripts/*.sh
+
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the links between the files
+        run: python3 scripts/check_links.py
+
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check the workflows with zizmor
+        run: uvx "zizmor==$ZIZMOR_VERSION" --offline --min-severity low .github/workflows
