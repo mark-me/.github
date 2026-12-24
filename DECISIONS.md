@@ -1,6 +1,13 @@
 # Decisions
 
-The choices that shape this repository. A change that clashes with one reconsiders it first. The choices of a project are in its own `decisions.md`.
+The choices that shape this repository, so that nobody has to have the same discussion twice. A change that clashes with one is not forbidden: it reconsiders the decision first, in the open. The choices of a project are in its own `decisions.md`.
+
+| | In short |
+| --- | --- |
+| [D1](#d1) | It is for Mark's own projects |
+| [D2](#d2) | It is for one kind of project: Python apps with Docker |
+| [D3](#d3) | Projects may share workflows from here, pinned to a commit |
+| [D4](#d4) | It takes its own medicine, in a small dose |
 
 <a id="d1"></a>
 
@@ -36,9 +43,9 @@ The choices that shape this repository. A change that clashes with one reconside
 
 <a id="d4"></a>
 
-## D4. This repository follows its own playbook, in a light form
+## D4. This repository takes its own medicine, in a small dose
 
-**Decided** (2026-12-24): the parts that fit a repository without an app apply here too.
+**Decided** (2026-12-24): it follows its own playbook, in a light form. The parts that fit a repository without an app apply here too.
 
 | Applies | Does not apply |
 | ------- | -------------- |

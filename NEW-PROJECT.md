@@ -1,10 +1,17 @@
 # Starting a project
 
-How to start a new repository that follows the [playbook](PLAYBOOK.md), from nothing to the first release. The playbook says how a project is run and why; this page gives the steps, in the order that works.
+A new idea, an empty folder. This page takes you from there to a first image that others can run, in a repository that follows the [playbook](PLAYBOOK.md). The playbook says how a project is run and why; here are the steps, in the order that works.
 
-For a repository that exists already, see [An existing repository](#an-existing-repository).
+```mermaid
+flowchart LR
+    A["1 · Repository"] --> B["2 · First files"] --> C["3 · GitHub"] --> D["4 · Docs and<br/>workflows"] --> E["5 · Required<br/>checks"] --> F["6 · First<br/>release planned"] --> G["7 · First image 🎉"]
+```
 
-## What comes by itself, and what doesn't
+The order matters in two places: step 3 closes the main branch for direct pushes, so the first files go before it, and GitHub only knows the checks of step 5 after they have run in step 4.
+
+Is there a repository already? Then go to [An existing repository](#an-existing-repository).
+
+## 🎁 What you get for free, and what you don't
 
 | Part | How it gets into a new repository |
 | ---- | --------------------------------- |
@@ -15,7 +22,7 @@ For a repository that exists already, see [An existing repository](#an-existing-
 
 The examples start a project **My App** in the repository `my-app`, with the Python package `my_app`. The files are copied from [Sleeve & Shelf](https://github.com/mark-me/sleeve-shelf), a Python web app in a Docker image. Leave out what your project doesn't have.
 
-## Once per computer
+## 🧰 Once per computer
 
 1. Install `git`, `uv`, `jq` and the [GitHub CLI](https://cli.github.com/), and give the last one access to projects and workflows:
 
@@ -53,7 +60,7 @@ Public, because the project board and the docs site are public too.
 
 ## 2. Put the first files on the main branch
 
-Do this before step 3: after it, the main branch only takes pull requests.
+This is your last chance to push straight to the main branch. After step 3 it only takes pull requests, from you too.
 
 ```bash
 uv init --package --name my-app --python 3.13 .
@@ -126,7 +133,7 @@ mkdir -p docs-site/docs/user docs-site/docs/developer docs-site/docs/project/fea
 cp "$from/docs-site/zensical.toml" "$from/docs-site/build_help.py" docs-site/
 ```
 
-Change what belongs to Sleeve & Shelf. This finds most of it:
+Your new project now thinks it is a record cabinet. This finds most of what gives it away:
 
 ```bash
 grep -rniE "sleeve|shelf|discogs|mark-me/4" .github SECURITY.md docs-site
@@ -149,7 +156,7 @@ Then write or make:
 - **The tests on the docs**, `tests/test_docs.py` and `tests/test_help.py`. Start from those of Sleeve & Shelf and keep what holds for every project, as listed under [the docs](PLAYBOOK.md#1-the-docs-say-what-the-project-does). `docs.yml` runs `test_docs.py`.
 - **`docker/Dockerfile`**, for the image. Without an image, remove `docker.yml` and `image-scan.yml`, the `image` job of `security.yml`, and the `docker` part of `dependabot.yml`.
 
-Check it on your own computer before you push:
+Try it on your own computer first; that is quicker than waiting for GitHub to say the same:
 
 ```bash
 uv run python -m pytest
@@ -167,7 +174,7 @@ git push -u origin ci/playbook
 gh pr create
 ```
 
-Merge it once every check is green. That publishes the docs site for the first time.
+Merge it once every check is green. That publishes the docs site for the first time, so go and have a look at `https://mark-me.github.io/my-app/`.
 
 ## 5. Require the checks
 
@@ -199,9 +206,9 @@ git push origin main:test
 
 A tag such as `v0.1.0` on the main branch builds a release; see [the images](PLAYBOOK.md#images). After the first image, look at its **Package settings** on GitHub and set its visibility to public, or nobody else can pull it. Until there is a release, there is no image `latest`, so the weekly scan of it fails.
 
-## With an assistant
+## 🤖 With an assistant
 
-With the skill linked, Claude Code can do much of this. Start it in the folder of the new repository after step 1, and ask for example:
+You don't have to type all of this yourself. With the skill linked, Claude Code can do much of it. Start it in the folder of the new repository after step 1, and ask for example:
 
 > Bring this repository in line with the playbook, as a new project. Follow NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
 
