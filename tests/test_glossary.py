@@ -34,8 +34,13 @@ class Glossary(unittest.TestCase):
         text = "Skills\n\n## Next\n\nSkills"
         self.assertEqual(glossary.mark(text, KNOWN, in_parts=True), f"{MARKED}\n\n## Next\n\n{MARKED}")
 
+    def test_the_link_leads_from_the_page_to_the_glossary(self):
+        marked = glossary.mark(MARKED, KNOWN, "docs/GLOSSARY.md")
+        self.assertIn("(docs/GLOSSARY.md#skill ", marked)
+        self.assertEqual(glossary.mark(marked, KNOWN), MARKED)
+
     def test_every_entry_of_the_glossary_is_read(self):
-        text = (ROOT / "GLOSSARY.md").read_text(encoding="utf-8")
+        text = glossary.GLOSSARY.read_text(encoding="utf-8")
         self.assertEqual(len(glossary.ENTRY.findall(text)), text.count("\n## "))
 
 

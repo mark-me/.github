@@ -3,8 +3,8 @@
     python3 scripts/new_project.py my-app "My App" "What it does, in one sentence" [<folder>]
 
 It copies template/ into <folder>, by default a folder with the name of the repository next to
-this one, and puts the names in. It asks nothing and touches nothing on GitHub; NEW-PROJECT.md
-says what comes next. Needs git, and uv for the lock file.
+this one, and puts the names in. It asks nothing and touches nothing on GitHub;
+docs/NEW-PROJECT.md says what comes next. Needs git, and uv for the lock file.
 """
 
 import argparse
@@ -75,7 +75,7 @@ def main() -> None:
     # The package has another name now, and its place in the lock file goes with it
     subprocess.run(["uv", "lock", "--quiet"], cwd=folder, check=True)
     subprocess.run(["git", "init", "--quiet", "--initial-branch=main"], cwd=folder, check=True)
-    print(f"{arguments.title} is in {folder}. Next: NEW-PROJECT.md, step 2.")
+    print(f"{arguments.title} is in {folder}. Next: docs/NEW-PROJECT.md, step 2.")
 
 
 if __name__ == "__main__":

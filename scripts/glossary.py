@@ -1,4 +1,4 @@
-"""Mark the terms of GLOSSARY.md in the other pages, with a link that shows the definition.
+"""Mark the terms of docs/GLOSSARY.md in the other pages, with a link that shows the definition.
 
     python3 scripts/glossary.py            # mark them
     python3 scripts/glossary.py --check    # only say which pages are not up to date
@@ -9,17 +9,18 @@ first time in each section. Headings, code, links and text to say to the assista
 they are.
 """
 
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ("README.md", "SETUP-COMPUTER.md", "NEW-PROJECT.md", "EXISTING-PROJECT.md",
-         "DAILY-WORK.md", "PLAYBOOK.md", "DECISIONS.md", "ROADMAP.md")
-IN_PARTS = {"PLAYBOOK.md"}
+GLOSSARY = ROOT / "docs" / "GLOSSARY.md"
+PLAYBOOK = ROOT / "PLAYBOOK.md"
+PAGES = (ROOT / "README.md", PLAYBOOK, *sorted(set((ROOT / "docs").glob("*.md")) - {GLOSSARY}))
 
 ENTRY = re.compile(r"^## (.+)\n\n<!-- (.+) -->\n(.+)$", re.MULTILINE)
-MARK = re.compile(r'\[([^\]\n]+)ⓘ\]\(GLOSSARY\.md#[^)"]* "[^"\n]*"\)')
+MARK = re.compile(r'\[([^\]\n]+)ⓘ\]\((?:docs/)?GLOSSARY\.md#[^)"]* "[^"\n]*"\)')
 # What is left alone: blocks of code, headings, quotes, code, links, tags and quoted text
 SKIP = "|".join((
     r"^ *```(?s:.*?)^ *```$", r"^#+ .*$", r"^ *>.*$", r"`[^`\n]+`",
@@ -36,8 +37,8 @@ def terms(glossary: str) -> dict[str, tuple[str, str]]:
     }
 
 
-def mark(text: str, known: dict[str, tuple[str, str]], in_parts: bool = False) -> str:
-    """The text with each term marked where it is first used."""
+def mark(text: str, known: dict[str, tuple[str, str]], link: str = "GLOSSARY.md", in_parts: bool = False) -> str:
+    """The text with each term marked where it is first used, with the link to the glossary."""
     forms = "|".join(re.escape(form) for form in sorted(known, key=len, reverse=True))
     pattern = re.compile(rf"(?P<skip>{SKIP})|(?<![\w./-])(?P<term>(?i:{forms}))(?![\w/-]|\.\w)", re.MULTILINE)
     seen: set[str] = set()
@@ -51,21 +52,20 @@ def mark(text: str, known: dict[str, tuple[str, str]], in_parts: bool = False) -
         if anchor in seen:
             return found["term"]
         seen.add(anchor)
-        return f'[{found["term"]}ⓘ](GLOSSARY.md#{anchor} "{definition}")'
+        return f'[{found["term"]}ⓘ]({link}#{anchor} "{definition}")'
 
     return pattern.sub(replace, MARK.sub(r"\1", text))
 
 
 def main() -> None:
     """Mark the pages, or with --check say which are not up to date."""
-    known = terms((ROOT / "GLOSSARY.md").read_text(encoding="utf-8"))
+    known = terms(GLOSSARY.read_text(encoding="utf-8"))
     changed = []
-    for name in PAGES:
-        page = ROOT / name
+    for page in PAGES:
         text = page.read_text(encoding="utf-8")
-        marked = mark(text, known, name in IN_PARTS)
+        marked = mark(text, known, os.path.relpath(GLOSSARY, page.parent), in_parts=page == PLAYBOOK)
         if marked != text:
-            changed.append(name)
+            changed.append(page.name)
             if "--check" not in sys.argv:
                 page.write_text(marked, encoding="utf-8")
     if changed and "--check" in sys.argv:

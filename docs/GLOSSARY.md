@@ -11,7 +11,7 @@ On the other pages a term is marked with ⓘ. Point at it to see what it means, 
 <!-- shared actions|shared action|actions|action -->
 A ready-made step that a workflow uses, such as installing a tool.
 
-**Easily misread:** not just anything that is done. The *shared actions* are the ones in [`actions/`](actions), which all projects use.
+**Easily misread:** not just anything that is done. The *shared actions* are the ones in [`actions/`](../actions), which all projects use.
 
 ## amd64 and arm64
 
@@ -315,7 +315,7 @@ A small program that does a fixed series of steps, such as apply.sh.
 <!-- skills|skill -->
 A file with instructions that Claude Code reads by itself when a task calls for it.
 
-**Easily misread:** not what somebody is good at. The skill in this repository, [`skills/playbook`](skills/playbook/SKILL.md), tells Claude Code where the playbook is and when to use it.
+**Easily misread:** not what somebody is good at. The skill in this repository, [`skills/playbook`](../skills/playbook/SKILL.md), tells Claude Code where the playbook is and when to use it.
 
 ## Squash or rebase
 
@@ -334,7 +334,7 @@ A tag in Git stays where it is. A tag of an image, such as `latest`, can move to
 <!-- templates|template -->
 Files to start from, with names that are replaced by those of your own project.
 
-Here it is the small app in [`template/`](template). The [pull request template](#pull-request-template) is something else.
+Here it is the small app in [`template/`](../template). The [pull request template](#pull-request-template) is something else.
 
 ## Trivy
 

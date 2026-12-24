@@ -1,6 +1,6 @@
 # Starting a project
 
-How to start a new project that follows the [playbook](PLAYBOOK.md). You do this once per project. At the end you have a [repositoryⓘ](GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") on GitHub with a small working app, a [docs siteⓘ](GLOSSARY.md#docs-site "The website with the documentation of a project, made from its Markdown files."), automatic [checksⓘ](GLOSSARY.md#check "The result of an automatic test on a pull request, which GitHub shows as green (passed) or red (failed)."), and a [Docker imageⓘ](GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") that others can run.
+How to start a new project that follows the [playbook](../PLAYBOOK.md). You do this once per project. At the end you have a [repositoryⓘ](GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") on GitHub with a small working app, a [docs siteⓘ](GLOSSARY.md#docs-site "The website with the documentation of a project, made from its Markdown files."), automatic [checksⓘ](GLOSSARY.md#check "The result of an automatic test on a pull request, which GitHub shows as green (passed) or red (failed)."), and a [Docker imageⓘ](GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") that others can run.
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ New on this computer? First [set it up](SETUP-COMPUTER.md). Is there a repositor
 
 Start Claude Code in `~/Development`, and ask for example:
 
-> Start a new project with the playbook: follow NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
+> Start a new project with the playbook: follow docs/NEW-PROJECT.md in ~/Development/dot-github. The app is called My App and does … .
 
 ## 1. Make the project
 
@@ -43,7 +43,7 @@ git -C dot-github pull
 python3 dot-github/scripts/new_project.py my-app "My App" "What it does, in one sentence"
 ```
 
-The folder `my-app` now holds a small app that works: the [template](template), with your names in it.
+The folder `my-app` now holds a small app that works: the [template](../template), with your names in it.
 
 | What | Where |
 | ---- | ----- |
@@ -83,7 +83,7 @@ Public, because the [project boardⓘ](GLOSSARY.md#project-board "The page on Gi
 
     It prints the address of the board, which ends in its number. You need both in step 4. Two warnings are expected now: the ruleset has no `required_status_checks` and no `code_scanning` yet. They come in step 5.
 
-2. Switch on the workflows it lists, in the board's **⋯ → Workflows**. The settings are under [The project board](PLAYBOOK.md#the-project-board).
+2. Switch on the workflows it lists, in the board's **⋯ → Workflows**. The settings are under [The project board](../PLAYBOOK.md#the-project-board).
 
 3. Let GitHub Pages publish what the docs workflow builds, publish it for the first time, and link the site from the repository:
 
@@ -119,7 +119,7 @@ The script has filled in the names. What the app is about, you add yourself:
     And in `CLAUDE.md`, after the main branch: `Project board: [My App](https://github.com/users/mark-me/projects/7).`
 - **The parts of the app**, in the list under **Where** of both issue forms.
 - **`SECURITY.md`**: what is in scope, once the app holds something worth protecting.
-- **The docs pages**: what the app is for in `index.md`, and what you have [decided](PLAYBOOK.md#2-the-project-pages) or ruled out already. The rest can wait until there is something to say.
+- **The docs pages**: what the app is for in `index.md`, and what you have [decided](../PLAYBOOK.md#2-the-project-pages) or ruled out already. The rest can wait until there is something to say.
 - **`.github/workflows/codeql.yml`**: add `javascript-typescript` to the languages once there is JavaScript.
 
 Run the checks on your own computer first. GitHub runs them again, but that takes longer:
@@ -159,7 +159,7 @@ Run `apply.sh` again, as in step 3. It should give no warnings, and say `workflo
         -f description="First version. https://mark-me.github.io/my-app/project/roadmap/#v010"
     ```
 
-2. Give each feature in it a design page, an issue and a line on the roadmap, as [the playbook](PLAYBOOK.md#4-from-problem-or-idea-to-release) says.
+2. Give each feature in it a design page, an issue and a line on the roadmap, as [the playbook](../PLAYBOOK.md#4-from-problem-or-idea-to-release) says.
 
 ## 7. Publish the first image
 
@@ -169,7 +169,7 @@ A push to the branch `test` builds the image with the [tagⓘ](GLOSSARY.md#tag "
 git push origin main:test
 ```
 
-A tag such as `v0.1.0` on the main branch builds a release; see [the images](PLAYBOOK.md#images). After the first image, look at its **Package settings** on GitHub and set its visibility to public, or nobody else can pull it.
+A tag such as `v0.1.0` on the main branch builds a release; see [the images](../PLAYBOOK.md#images). After the first image, look at its **Package settings** on GitHub and set its visibility to public, or nobody else can pull it.
 
 ## What next?
 
