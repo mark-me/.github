@@ -145,7 +145,7 @@ Merge it once every check is green, and have a look at `https://mark-me.github.i
 
 A required check has to pass before a pull request can be merged. You can only set this now: GitHub lists a check after it has run once. Under **Settings → Rules → Rulesets**, open the ruleset on the main branch:
 
-1. Switch on **Require status checks to pass**, and add every check that ran on the pull request, by the name of its [jobⓘ](GLOSSARY.md#job "A part of a workflow that runs by itself and gives one check."). From the [templateⓘ](GLOSSARY.md#template "Files to start from, with names that are replaced by those of your own project.") these are `lint`, `tests`, `docs`, `image-scan`, `packages`, `workflows`, `secrets` and one `analyze (…)` for each language.
+1. Switch on **Require status checks to pass**, and add every check that ran on the pull request, by the name of its [jobⓘ](GLOSSARY.md#job "A part of a workflow that runs by itself and gives one check."). From the [templateⓘ](GLOSSARY.md#template "Files to start from, with names that are replaced by those of your own project.") these are `lint`, `changes-tests`, `tests`, `docs`, `changes-image`, `image-scan`, `packages`, `workflows`, `secrets` and one `analyze (…)` for each language.
 2. Switch on **Require [code scanning resultsⓘ](GLOSSARY.md#code-scanning "The part of GitHub that shows what CodeQL found.")**, with the tool **[CodeQLⓘ](GLOSSARY.md#codeql "A scanner of GitHub that looks for unsafe code.")**.
 
 Then see whether anything is left to do. This script lists what differs from the playbook, and changes nothing:
