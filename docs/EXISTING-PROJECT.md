@@ -1,10 +1,10 @@
 # Converting a repository
 
-How to make a [repositoryⓘ](GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") that exists already follow the [playbook](PLAYBOOK.md). You do this once per repository. Afterwards it has the same settings on GitHub, [workflowsⓘ](GLOSSARY.md#workflow "A file with work that GitHub does by itself at a set moment, such as running the tests on every pull request."), docs pages and [issue formsⓘ](GLOSSARY.md#issue-form "The form with questions that GitHub shows to someone who opens an issue.") as the other projects.
+How to make a [repositoryⓘ](GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") that exists already follow the [playbook](../PLAYBOOK.md). You do this once per repository. Afterwards it has the same settings on GitHub, [workflowsⓘ](GLOSSARY.md#workflow "A file with work that GitHub does by itself at a set moment, such as running the tests on every pull request."), docs pages and [issue formsⓘ](GLOSSARY.md#issue-form "The form with questions that GitHub shows to someone who opens an issue.") as the other projects.
 
 New on this computer? First [set it up](SETUP-COMPUTER.md). No repository yet? Then [start a project](NEW-PROJECT.md).
 
-It has to be a public repository under your own account, with a Python app in a [Docker imageⓘ](GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") ([what the playbook assumes](README.md#-what-it-assumes)).
+It has to be a public repository under your own account, with a Python app in a [Docker imageⓘ](GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") ([what the playbook assumes](../README.md#-what-it-assumes)).
 
 ## 🤝 Who does what
 
@@ -30,7 +30,7 @@ python3 ~/Development/dot-github/scripts/new_project.py my-app "My App" "What it
 
 Then start Claude Code in the folder of the repository, and ask:
 
-> Bring this repository in line with the playbook. It exists already: follow EXISTING-PROJECT.md in ~/Development/dot-github. First show me what differs.
+> Bring this repository in line with the playbook. It exists already: follow docs/EXISTING-PROJECT.md in ~/Development/dot-github. First show me what differs.
 
 ## The steps
 
@@ -41,7 +41,7 @@ Then start Claude Code in the folder of the repository, and ask:
     - Give it the exact title of a board that exists, or it makes a second one.
 3. **Bring the files in line**, one subject per pull request: the workflows, the docs, the issue forms. Copy what is missing from `/tmp/my-app`, and change it where your project differs; [step 4 of a new project](NEW-PROJECT.md#4-make-it-yours) says what the script can't fill in. Switch off [CodeQLⓘ](GLOSSARY.md#codeql "A scanner of GitHub that looks for unsafe code.")'s default setup under **Settings → Advanced Security** before you add `codeql.yml`; GitHub refuses the results of `codeql.yml` while the default setup is on.
 4. **Require the checks**, as in [step 5 of a new project](NEW-PROJECT.md#5-require-the-checks).
-5. **Record the known problems**: each gets an issue, a row on the known issues page and a line on the roadmap, as [the playbook](PLAYBOOK.md#4-from-problem-or-idea-to-release) says.
+5. **Record the known problems**: each gets an issue, a row on the known issues page and a line on the roadmap, as [the playbook](../PLAYBOOK.md#4-from-problem-or-idea-to-release) says.
 6. **Write the version in `CLAUDE.md` last**, when all of the above is done: that line says that the repository follows the playbook.
 
 The repository now follows the playbook. How to work in it from here on is in [Daily work](DAILY-WORK.md).

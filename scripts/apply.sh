@@ -5,7 +5,7 @@
 # are set by hand: it lists the ones there are.
 #
 # Usage: scripts/apply.sh [--light] <owner>/<repo> "<Project title>"
-#   --light: for this repository itself, which has no app and no docs site (DECISIONS.md, D4).
+#   --light: for this repository itself, which has no app and no docs site (docs/DECISIONS.md, D4).
 #            The board's readme links to the files in the repository, and code scanning is not
 #            asked for.
 # Needs gh (logged in with the project scope) and jq. Works for a user's projects.
@@ -33,7 +33,7 @@ if grep -qx enhancement <<<"$existing" && ! grep -qx feature <<<"$existing"; the
     gh label edit enhancement --repo "$repo" --name feature >/dev/null
     echo "label: enhancement renamed to feature"
 fi
-jq -c '.[]' "$here/labels.json" | while read -r label; do
+jq -c '.[]' "$here/scripts/labels.json" | while read -r label; do
     name=$(jq -r .name <<<"$label")
     gh label create "$name" --repo "$repo" --force \
         --color "$(jq -r .color <<<"$label")" --description "$(jq -r .description <<<"$label")" >/dev/null
@@ -132,7 +132,7 @@ set_view "Known issues" TABLE_LAYOUT "label:bug"
 # Readme
 if $light; then
     files="https://github.com/$repo/blob/$branch"
-    pages=("$files/ROADMAP.md" "$files/DECISIONS.md")
+    pages=("$files/docs/ROADMAP.md" "$files/docs/DECISIONS.md")
     readme="The roadmap of $title: what comes next, and the problems found.
 
 - [Roadmap](${pages[0]})

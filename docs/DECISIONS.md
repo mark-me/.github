@@ -64,7 +64,7 @@ The choices that shape this [repositoryⓘ](GLOSSARY.md#repository "The folder w
 
 ## D5. A new project starts from a template that works by itself
 
-**Decided** (2026-12-24): [`template/`](template) is a small app that runs, with its tests, docs, image and workflows. `new_project.py` copies it and changes the names, and nothing else. No other project is needed to start one.
+**Decided** (2026-12-24): [`template/`](../template) is a small app that runs, with its tests, docs, image and workflows. `new_project.py` copies it and changes the names, and nothing else. No other project is needed to start one.
 
 **Why**: starting from a copy of Sleeve & Shelf meant finding everything that was about records and taking it out, by hand. A template that is itself a project can be tested: every pull request here makes a project from it, and runs, builds and scans that.
 

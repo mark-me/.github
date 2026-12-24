@@ -1,6 +1,6 @@
 # Setting up a computer
 
-Do this once on each computer, before you work on a project that follows the [playbook](PLAYBOOK.md). It installs the programs you need, and gives [Claude Codeⓘ](GLOSSARY.md#assistant "The AI program that works in the projects: Claude Code, which reads and changes files and runs commands when the owner asks.") access to the [playbookⓘ](GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md.").
+Do this once on each computer, before you work on a project that follows the [playbook](../PLAYBOOK.md). It installs the programs you need, and gives [Claude Codeⓘ](GLOSSARY.md#assistant "The AI program that works in the projects: Claude Code, which reads and changes files and runs commands when the owner asks.") access to the [playbookⓘ](GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md.").
 
 Do these steps yourself: Claude can't log in for you.
 
