@@ -22,6 +22,8 @@ For a new project, follow `~/Development/dot-github/docs/NEW-PROJECT.md` instead
 4. Issues: every feature on the roadmap and every known issue has its issue, as section 3 says; every roadmap line and known-issue row links to it.
 5. Set or raise the version line in `CLAUDE.md`.
 
+To see what differs, before you start and when you are done: `python3 ~/Development/dot-github/scripts/check_project.py <owner>/<repo>`. It only reads. Tell the owner what it finds, also what it lists for them to judge.
+
 Changes to the repository's files follow its own rules: a branch from its main branch, and a commit, push or pull request only when the owner asks.
 
 ## Changing the method

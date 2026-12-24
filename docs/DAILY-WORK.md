@@ -23,6 +23,7 @@ Claude asks first before it [commitsⓘ](GLOSSARY.md#commit "A saved set of chan
 | make a release | "Prepare v1.1.0" | Prepares [a release](../PLAYBOOK.md#a-release) in a pull request. After your merge: the [tagⓘ](GLOSSARY.md#tag "A name for one fixed commit or image, such as v1.2.0, or latest for the newest image."), the GitHub release, and closing the milestone | Merge, and say that it may be released |
 | fix a serious bug in a released version now | "This can't wait for v1.1.0" | Makes [a hotfix](../PLAYBOOK.md#a-hotfix): an extra release, such as v1.0.1, with only that fix | Decide that it is needed, and merge |
 | know where things stand | "What is left for v1.1.0?" | Looks at the milestone, [the boardⓘ](GLOSSARY.md#project-board "The page on GitHub that shows the issues of a project by their status, such as In progress or Done.") and the open pull requests | |
+| know whether the projects still follow the playbook | "Check the projects against the playbook" | Runs a [scriptⓘ](GLOSSARY.md#script "A small program that does a fixed series of steps, such as apply.sh.") that changes nothing, and tells you what differs | Say what to fix |
 
 ## 📬 What happens without you asking
 
