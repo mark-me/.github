@@ -1,8 +1,8 @@
 # Working in this repository
 
-What the repositories of mark-me share: the playbook, and the files and scripts that go with it. The [README](README.md) says who it is for and what it assumes. Mark owns it and decides; you work in it as an assistant.
+This repository holds the playbook, the rules for running the projects of mark-me, and the scripts and files that apply it. The [README](README.md) says who it is for and what it assumes. Mark owns it and decides; you work in it as an assistant.
 
-Follows the playbook, version 2.6 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form of [D4](DECISIONS.md#d4). Read both before you change anything. What follows is particular to this repository.
+Follows the playbook, version 2.6 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form: without the parts about an app ([D4](DECISIONS.md#d4)). Read both before you change anything. What follows is particular to this repository.
 
 ## The repository
 
@@ -13,8 +13,8 @@ Follows the playbook, version 2.6 ([PLAYBOOK.md](PLAYBOOK.md)), in the light for
 
 ## Changing the playbook
 
-- A change to a rule raises the version, with a line in the version table that says what a repository does to come along. A change that only words something better does not. The version above goes along.
-- The rules are read by an assistant as instructions: exact, and without jokes. The other pages may be livelier.
+- A change to a rule raises the version, with a line in the version table that says what to do in a project. A change that only words something better does not. The version above goes along.
+- Write plainly. A title and the first sentence say literally what the thing does or what the page is for. No imagery or wordplay in place of an explanation, and a term with a fixed meaning is in the [glossary](GLOSSARY.md), above all one that looks like an ordinary word, such as *skill*. After a change to a page or the glossary, `python3 scripts/glossary.py` marks the terms. A friendly tone and an icon are fine in the guides; the rules of the playbook are instructions for an assistant too, so they are exact.
 - The guides (`SETUP-COMPUTER.md`, `NEW-PROJECT.md`, `EXISTING-PROJECT.md`, `DAILY-WORK.md`) follow the playbook, `apply.sh` and the template: change them together. Each is for one situation; what they share is in one of them, and the others link to it.
 
 ## The template
@@ -33,9 +33,9 @@ Follows the playbook, version 2.6 ([PLAYBOOK.md](PLAYBOOK.md)), in the light for
 These run on every pull request ([checks.yml](.github/workflows/checks.yml), which has the versions):
 
 - `uvx --from shellcheck-py shellcheck scripts/*.sh actions/*.sh actions/*/*.sh`
-- `python3 scripts/check_links.py`
+- `python3 scripts/check_links.py`, and `python3 scripts/glossary.py --check`: every term is marked
 - `uvx zizmor --offline --min-severity low .github/workflows actions`
-- `python3 -m unittest discover tests`, for `changed-paths` and `new_project.py`; the check also uses each shared action
+- `python3 -m unittest discover tests`, for `changed-paths`, `new_project.py` and `glossary.py`; the check also uses each shared action
 - A project made from the template: its tests, linter, docs, workflows and image, as the job `template` does
 
 `apply.sh` changes settings on GitHub and has no test of its own. For this repository: `scripts/apply.sh --light mark-me/.github "Playbook"`.

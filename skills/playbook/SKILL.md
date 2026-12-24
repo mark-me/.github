@@ -5,7 +5,7 @@ description: Mark's way of running a project (docs, roadmap, functional design, 
 
 # The playbook
 
-The method lives in one place: `PLAYBOOK.md` in the repository `mark-me/.github`, checked out at `~/Development/dot-github`. Read it first, whole: this skill only says how to use it, and repeats none of it.
+The method lives in one place: `PLAYBOOK.md` in the repository `mark-me/.github`, checked out at `~/Development/dot-github`. Read it first, whole: this skill only says how to use it.
 
 ```bash
 git -C ~/Development/dot-github pull --ff-only
@@ -26,4 +26,4 @@ Changes to the repository's files follow its own rules: a branch from its main b
 
 ## Changing the method
 
-When the owner changes how projects are run, change `PLAYBOOK.md` (and the templates, `labels.json` or `apply.sh` where needed), raise the version, and add a line to its version table saying what a repository must do to come along. Then the repositories are brought along one by one, as above.
+When the owner changes how projects are run, change `PLAYBOOK.md` (and the templates, `labels.json` or `apply.sh` where needed), raise the version, and add a line to its version table saying what to do in a project. Then update the repositories one by one, as above.
