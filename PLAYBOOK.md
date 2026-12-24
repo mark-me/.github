@@ -6,7 +6,7 @@ In a hurry? [The flow](#4-the-flow) is the heart of it. The rest says where thin
 
 One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 2.5** · 2026-12-24
+**Version 2.6** · 2026-12-24
 
 | Version | What changed |
 | ------- | ------------ |
@@ -17,6 +17,7 @@ One home for the method: change it here, raise the version, and bring each repos
 | 2.3 | Unused branches are cleaned up, on GitHub and in the local clone. To come along: delete the branches that are merged, and name the ones that stay in the repository's `CLAUDE.md`. |
 | 2.4 | A problem found along the way goes on the roadmap too, next to the known issues page, its issue and the board, and the owner is asked for its milestone, with a suggestion. A serious problem in a released version can be fixed in [a hotfix](#a-hotfix). To come along: put every open known issue on the roadmap, and ask the owner for the milestone of each that has none. |
 | 2.5 | The actions `install-trivy`, `install-gitleaks` and `changed-paths` are [shared](#shared-actions): they live in this repository, once. To come along: use them in the workflows, pinned to the commit of their newest version, give `changed-paths` the files that count as documentation where they differ from its default, and remove the repository's own copies and the gitleaks version in `security.yml`. |
+| 2.6 | How [a release](#a-release) is made, as the projects did it already. To come along: nothing to change; the next release follows it. |
 
 ## 1. The docs say what the project does
 
@@ -201,6 +202,22 @@ The picture shows how the suggestion for the milestone is made; the rules below 
 - **A feature is planned**: a design page, a `feature` issue with the milestone, and a line on the roadmap linking both.
 - **It is fixed or built**: one branch per fix or feature, from the main branch (a hotfix starts [from a release](#a-hotfix)). The pull request says `Closes #N`; it removes the known issue's row and its known-gap line, ticks the roadmap line, updates the feature page's status, and adds the change to the changelog under Unreleased. The board moves the issue to Done when it is merged.
 - **A decision is made**: the choice goes in the issue; a lasting one goes on `decisions.md` too.
+
+### A release
+
+What is on the main branch goes out, when every line of the release on the roadmap is ticked and its milestone has no open issue. An issue that is not done moves to another milestone first, and the owner chooses which.
+
+1. **Prepare it** on a branch `release/vX.Y.Z`, in one pull request that changes no behaviour:
+    - `changelog.md`: what stands under **Unreleased** goes under the version, with its date. Check whether it needs **⚠️ Update notes**.
+    - The feature pages of the release are **Released**, in `features/index.md` too.
+    - `roadmap.md`: the section of the release goes away. Links to its anchor go to the changelog.
+    - The version number, wherever the repository keeps one, and what else its `CLAUDE.md` asks for, such as the data for an upgrade test.
+2. **Run all the tests** on that branch. The checks of the pull request skip the tests when only documentation changes, as it often does here.
+3. **The owner merges it**, and says that it may go out.
+4. **Tag the merge commit** with `vX.Y.Z` and push the tag. That runs every test again, builds and scans [the image](#images), and publishes it. When it fails, nothing is published: fix it on the main branch first.
+5. **Finish it** when the image is there: the GitHub release, with the text of the changelog, and the milestone is closed.
+
+A version that is out stays as it is. If something is wrong with it, a new version follows: the next release, or [a hotfix](#a-hotfix).
 
 ### A hotfix
 

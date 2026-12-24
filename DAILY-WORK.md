@@ -20,7 +20,7 @@ Claude asks first before it commits, pushes or opens a pull request. It never me
 | report a problem | "The logo is missing from the QR codes" | Records it: an issue, the known issues page and the roadmap. Suggests a milestone | Choose the milestone |
 | plan a feature | "I want to copy a mixtape" | Writes the design page, the issue and the line on the roadmap | Answer its open questions, choose the release |
 | have something built or fixed | "Build #445" | Works on a branch, with tests, docs and the changelog, and opens the pull request | Try it, review it, merge it |
-| make a release | "Prepare v1.1.0" | Prepares it in a pull request. After your merge: the tag, the GitHub release, and closing the milestone | Merge, and say that it may go out |
+| make a release | "Prepare v1.1.0" | Prepares [a release](PLAYBOOK.md#a-release) in a pull request. After your merge: the tag, the GitHub release, and closing the milestone | Merge, and say that it may go out |
 | repair a release now | "This can't wait for v1.1.0" | [A hotfix](PLAYBOOK.md#a-hotfix) with only the fix | Decide that it is one, and merge |
 | know where things stand | "What is left for v1.1.0?" | Looks at the milestone, the board and the open pull requests | |
 
