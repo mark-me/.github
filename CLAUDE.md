@@ -2,7 +2,7 @@
 
 What the repositories of mark-me share: the playbook, and the files and scripts that go with it. The [README](README.md) says who it is for and what it assumes. Mark owns it and decides; you work in it as an assistant.
 
-Follows the playbook, version 2.4 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form of [D4](DECISIONS.md#d4). Read both before you change anything. What follows is particular to this repository.
+Follows the playbook, version 2.5 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form of [D4](DECISIONS.md#d4). Read both before you change anything. What follows is particular to this repository.
 
 ## The repository
 
@@ -17,12 +17,18 @@ Follows the playbook, version 2.4 ([PLAYBOOK.md](PLAYBOOK.md)), in the light for
 - The rules are read by an assistant as instructions: exact, and without jokes. The other pages may be livelier.
 - `NEW-PROJECT.md` follows the playbook and `apply.sh`: change them together.
 
+## The shared actions
+
+- Every project uses them, so a change here reaches all three: keep a default as it is, or raise the first number of the version.
+- A new version, once its pull request is merged and the owner agrees: a tag `vX.Y.Z` on the main branch with a GitHub release that says what changed. Dependabot does the rest. It does not see the versions of Trivy and gitleaks in the actions: raise those by hand.
+
 ## Checks
 
 These run on every pull request ([checks.yml](.github/workflows/checks.yml), which has the versions):
 
-- `uvx --from shellcheck-py shellcheck scripts/*.sh`
+- `uvx --from shellcheck-py shellcheck scripts/*.sh actions/*.sh actions/*/*.sh`
 - `python3 scripts/check_links.py`
-- `uvx zizmor --offline --min-severity low .github/workflows`
+- `uvx zizmor --offline --min-severity low .github/workflows actions`
+- `python3 -m unittest discover tests`, for `changed-paths`; the check also uses each shared action
 
 `apply.sh` changes settings on GitHub and has no test of its own. For this repository: `scripts/apply.sh --light mark-me/.github "Playbook"`.

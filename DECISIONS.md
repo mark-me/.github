@@ -33,7 +33,7 @@ The choices that shape this repository, so that nobody has to have the same disc
 
 ## D3. Projects may depend on this repository for their workflows
 
-**Decided** (2026-12-24): what the workflows of the projects have in common may live here, once, for the projects to use. A project pins it to a commit, with its version in a comment, as it does with every action. What differs per project stays in the project.
+**Decided** (2026-12-24): what the workflows of the projects have in common may live here, once, for the projects to use. A project pins it to a commit, with its version in a comment, as it does with every action. The shared actions have one version together, a tag `vX.Y.Z` that is not the playbook's. What differs per project stays in the project.
 
 **Why**: each project has a copy of its own now, and an improvement to one does not reach the others. On 2026-12-24 only Mnemosynce's `install-trivy` retried a failed download, and only Mixtape Society's `changed-paths` noticed a file that was moved into the docs from the code. A new version of Trivy or zizmor took three pull requests.
 

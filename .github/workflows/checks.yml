@@ -1,7 +1,7 @@
 name: Checks
 
-# What is in this repository, checked on every pull request: the script, the links between the
-# files, and this workflow itself. Each job is a required check of the ruleset on main.
+# What is in this repository, checked on every pull request: the scripts, the links between the
+# files, the actions the projects share, and the workflows. Each job is a required check of the ruleset on main.
 on:
   pull_request:
 
@@ -32,7 +32,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Check the shell scripts with ShellCheck
-        run: uvx --from "shellcheck-py==$SHELLCHECK_VERSION" shellcheck scripts/*.sh
+        run: uvx --from "shellcheck-py==$SHELLCHECK_VERSION" shellcheck scripts/*.sh actions/*.sh actions/*/*.sh
 
   links:
     runs-on: ubuntu-latest
@@ -46,6 +46,39 @@ jobs:
 
       - name: Check the links between the files
         run: python3 scripts/check_links.py
+
+  # The actions the projects share, used here as a project uses them.
+  actions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Test changed-paths
+        run: python3 -m unittest discover tests
+
+      - name: Changed paths
+        id: paths
+        uses: ./actions/changed-paths
+
+      - name: Install Trivy
+        uses: ./actions/install-trivy
+
+      - name: Install gitleaks
+        uses: ./actions/install-gitleaks
+
+      - name: Look at what they did
+        env:
+          CODE: ${{ steps.paths.outputs.code }}
+        run: |
+          trivy --version
+          gitleaks version
+          [[ $CODE == true || $CODE == false ]]
 
   workflows:
     runs-on: ubuntu-latest
@@ -61,4 +94,4 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Check the workflows with zizmor
-        run: uvx "zizmor==$ZIZMOR_VERSION" --offline --min-severity low .github/workflows
+        run: uvx "zizmor==$ZIZMOR_VERSION" --offline --min-severity low .github/workflows actions

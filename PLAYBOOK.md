@@ -6,7 +6,7 @@ In a hurry? [The flow](#4-the-flow) is the heart of it. The rest says where thin
 
 One home for the method: change it here, raise the version, and bring each repository along (see [Bringing a repository along](#bringing-a-repository-along)).
 
-**Version 2.4** · 2026-12-24
+**Version 2.5** · 2026-12-24
 
 | Version | What changed |
 | ------- | ------------ |
@@ -16,6 +16,7 @@ One home for the method: change it here, raise the version, and bring each repos
 | 2.2 | The heading for fixes in a changelog is 🩹 Fixed, no longer 🐛 Fixed. To come along: change the heading in `changelog.md`, in every release, and wherever the repository names it, such as its `CLAUDE.md`. |
 | 2.3 | Unused branches are cleaned up, on GitHub and in the local clone. To come along: delete the branches that are merged, and name the ones that stay in the repository's `CLAUDE.md`. |
 | 2.4 | A problem found along the way goes on the roadmap too, next to the known issues page, its issue and the board, and the owner is asked for its milestone, with a suggestion. A serious problem in a released version can be fixed in [a hotfix](#a-hotfix). To come along: put every open known issue on the roadmap, and ask the owner for the milestone of each that has none. |
+| 2.5 | The actions `install-trivy`, `install-gitleaks` and `changed-paths` are [shared](#shared-actions): they live in this repository, once. To come along: use them in the workflows, pinned to the commit of their newest version, give `changed-paths` the files that count as documentation where they differ from its default, and remove the repository's own copies and the gitleaks version in `security.yml`. |
 
 ## 1. The docs say what the project does
 
@@ -136,10 +137,23 @@ One per release on the roadmap, a hotfix too, named `vX.Y.Z`, with the descripti
 | `docs.yml` | pull request; push to the main branch; by hand | builds the site and the help strictly; on the main branch, publishes the site |
 | `docker-image.yml` | push to `test`; a tag `vX.Y.Z`; Monday 04:00 | see [the images](#images) |
 
-- A pull request that changes only documentation skips the tests and the image scan: a job `changes` asks the action `changed-paths`, and the skipped jobs report success.
+- A pull request that changes only documentation skips the tests and the image scan: a job `changes` asks the shared action `changed-paths`, and the skipped jobs report success.
 - Every action is pinned to a commit, with its version in a comment; Dependabot updates the Python packages, the actions and the base images weekly, minor and patch updates grouped.
 - The workflow's default permission is `contents: read`; a job that needs more asks for it. A checkout sets `persist-credentials: false`. A value from outside the repository, such as a branch name, reaches a script through `env:`, never through `${{ }}` in the script.
-- A tool the workflows install, such as Trivy or zizmor, has its version pinned in one place.
+- A tool the workflows install has its version pinned in one place: Trivy and gitleaks in their shared action, another tool, such as zizmor, in the workflow that uses it.
+
+### Shared actions
+
+What the workflows of the projects have in common is in [`actions/`](actions) of this repository. A project keeps no copy of its own.
+
+| Action | Does | Inputs |
+| ------ | ---- | ------ |
+| `install-trivy` | Installs a fixed version of Trivy, checked against its checksum | `version`, to differ from the shared one |
+| `install-gitleaks` | The same for gitleaks | `version`, as above |
+| `changed-paths` | Says in its output `code` whether a pull request changes more than documentation. Any doubt gives `true` | `documentation`: the patterns that count as documentation, one per line. By default `docs-site/docs/*` and `docs-site/zensical.toml`; the Markdown files in the root always count |
+
+- **Use one** as any other action, pinned to the commit of a version: `uses: mark-me/.github/actions/install-trivy@<commit> # v1.0.0`. Dependabot proposes a new version in each project.
+- **Their version** is a tag `vX.Y.Z` on this repository, with a GitHub release that says what changed. It is one number for all of them, and not the version of this playbook. A new `X` means that a project has to change something in its workflows; a new version of a tool is a new `Y`.
 
 ### Images
 
