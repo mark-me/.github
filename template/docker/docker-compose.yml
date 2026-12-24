@@ -1,0 +1,27 @@
+# My App, a released version:
+#
+#   docker compose -f docker-compose.yml up -d
+#
+# Then open http://localhost:5000 on the host, or the address your proxy gives it.
+
+services:
+  my-app:
+    # The newest release; name a version, such as :0.1.0, to stay at it
+    image: ghcr.io/mark-me/my-app:latest
+    container_name: my-app
+    restart: unless-stopped
+    # Shielded: only /tmp, in memory, can be written, the app gains no privileges and has none
+    # of root's, and it gets a bounded share of the machine.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    pids_limit: 100
+    # Only this machine can reach the port: a proxy on it passes visitors on. Docker opens a
+    # published port past the firewall, so "5000:5000" would be open to the whole network.
+    ports:
+      - "127.0.0.1:5000:5000"

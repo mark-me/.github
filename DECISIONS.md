@@ -8,6 +8,7 @@ The choices that shape this repository, so that nobody has to have the same disc
 | [D2](#d2) | It is for one kind of project: Python apps with Docker |
 | [D3](#d3) | Projects may share workflows from here, pinned to a commit |
 | [D4](#d4) | It takes its own medicine, in a small dose |
+| [D5](#d5) | A new project starts from a template that works by itself |
 
 <a id="d1"></a>
 
@@ -58,3 +59,15 @@ The choices that shape this repository, so that nobody has to have the same disc
 **Why**: a rule that does not work is noticed first by who has to follow it, and the projects are not asked for what this repository doesn't do itself.
 
 **Rules out**: bending the playbook to fit this repository. It is written for the projects ([D2](#d2)); what differs here is in the table above.
+
+<a id="d5"></a>
+
+## D5. A new project starts from a template that works by itself
+
+**Decided** (2026-12-24): [`template/`](template) is a small app that runs, with its tests, docs, image and workflows. `new_project.py` copies it and changes the names, and nothing else. No other project is needed to start one.
+
+**Why**: starting from a copy of Sleeve & Shelf meant finding everything that was about records and taking it out, by hand. A template that is itself a project can be tested: every pull request here makes a project from it, and runs, builds and scans that.
+
+**Accepted**: an improvement to the workflows of a project does not reach the template by itself. Whoever makes one that fits every project brings it here too. Dependabot keeps the versions up to date.
+
+**Rules out**: options and questions in the script, and parts of an app that not every project needs.

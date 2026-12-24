@@ -21,11 +21,11 @@ Claude asks first before it commits, pushes, opens a pull request or changes set
 
 ## Before you start
 
-Get the newest playbook, and the project to copy from:
+Get the newest playbook, and make a [new project](NEW-PROJECT.md#1-make-the-project) with the names of yours, to copy from:
 
 ```bash
 git -C ~/Development/dot-github pull
-git clone https://github.com/mark-me/sleeve-shelf.git ~/Development/sleeve-shelf   # or git pull, when it is there
+python3 ~/Development/dot-github/scripts/new_project.py my-app "My App" "What it does, in one sentence" /tmp/my-app
 ```
 
 Then start Claude Code in the folder of the repository, and ask:
@@ -39,7 +39,7 @@ Then start Claude Code in the folder of the repository, and ask:
     - It changes the labels, the merge settings and the views of the board: `enhancement` becomes `feature`, and only merge commits are allowed.
     - It only warns about a ruleset that exists, the statuses of a board with items, and fields and views the playbook doesn't have.
     - Give it the exact title of a board that exists, or it makes a second one.
-3. **Bring the files in line**, one subject per pull request: the workflows, the docs, the issue forms. [Step 4 of a new project](NEW-PROJECT.md#4-add-the-docs-and-the-workflows) says what to copy and what to change. Switch off CodeQL's default setup under **Settings → Advanced Security** before you add `codeql.yml`; the two don't go together.
+3. **Bring the files in line**, one subject per pull request: the workflows, the docs, the issue forms. Copy what is missing from `/tmp/my-app`, and change it where your project differs; [step 4 of a new project](NEW-PROJECT.md#4-make-it-yours) says what the script can't fill in. Switch off CodeQL's default setup under **Settings → Advanced Security** before you add `codeql.yml`; the two don't go together.
 4. **Require the checks**, as in [step 5 of a new project](NEW-PROJECT.md#5-require-the-checks).
 5. **Record the old problems**, as [the flow](PLAYBOOK.md#4-the-flow) says.
 6. **Raise the version in `CLAUDE.md` last.** Before that, the repository does not follow the playbook yet.

@@ -1,0 +1,75 @@
+name: Publish documentation
+
+# The documentation site (docs-site/) is built with Zensical and published to GitHub Pages
+# on every push to main, so with every merge. Every pull request builds it and the help the
+# image carries, strictly, and runs the tests on both, so a broken page or link shows before it
+# is merged; every one, as the build is a required check and would otherwise be missing on a
+# pull request that does not touch the docs. It can also be published by hand from the Actions
+# tab.
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+# One publication at a time; a newer push replaces one that is still waiting.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # The navigation, the pictures, the links and the help (tests/test_docs.py, test_help.py).
+      - name: Check the documentation
+        run: uv run --locked python -m pytest tests/test_docs.py tests/test_help.py
+
+      - name: Build the site
+        working-directory: docs-site
+        run: uv run --locked python -m zensical build --strict
+
+      # The help the image carries: the user guide alone (build_help.py).
+      - name: Build the help
+        working-directory: docs-site
+        run: uv run --locked python build_help.py --strict "$RUNNER_TEMP/help"
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs-site/site
+
+  deploy:
+    needs: docs
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

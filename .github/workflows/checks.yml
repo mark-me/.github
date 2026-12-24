@@ -1,7 +1,7 @@
 name: Checks
 
 # What is in this repository, checked on every pull request: the scripts, the links between the
-# files, the actions the projects share, and the workflows. Each job is a required check of the ruleset on main.
+# files, the actions the projects share, the workflows, and the template for a new project. Each job is a required check of the ruleset on main.
 on:
   pull_request:
 
@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Test changed-paths
+      - name: Test changed-paths and new_project.py
         run: python3 -m unittest discover tests
 
       - name: Changed paths
@@ -95,3 +95,60 @@ jobs:
 
       - name: Check the workflows with zizmor
         run: uvx "zizmor==$ZIZMOR_VERSION" --offline --min-severity low .github/workflows actions
+
+  # A project made from the template, which goes through what its own workflows will ask of it.
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install Trivy
+        uses: ./actions/install-trivy
+
+      # An & in the title, because it ends up in HTML and in YAML.
+      - name: Make a project
+        run: |
+          python3 scripts/new_project.py trial-run "Trial & Run" "Tries the template on every pull request" "$RUNNER_TEMP/trial-run"
+
+      - name: Run its tests
+        working-directory: ${{ runner.temp }}/trial-run
+        run: |
+          uv sync --locked
+          uv run python -m pytest
+          uv run python -m ruff check src tests
+
+      - name: Build its docs and its help
+        working-directory: ${{ runner.temp }}/trial-run/docs-site
+        run: |
+          uv run python -m zensical build --strict
+          uv run python build_help.py --strict "$RUNNER_TEMP/help"
+
+      - name: Check its workflows with zizmor
+        working-directory: ${{ runner.temp }}/trial-run
+        run: uvx "zizmor==$ZIZMOR_VERSION" --offline --min-severity low .github/workflows
+
+      - name: Build its image
+        working-directory: ${{ runner.temp }}/trial-run
+        run: docker build -f docker/Dockerfile -t trial-run:latest --build-arg "SECURITY_DAY=$(date -u +%F)" .
+
+      # Shielded as its docker-compose.yml does.
+      - name: Start it, and open its pages
+        run: |
+          docker run -d --name trial-run --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges:true -p 127.0.0.1:5000:5000 trial-run:latest
+          for page in health "" help/; do
+            curl -sSf -o /dev/null --max-time 10 --retry 10 --retry-delay 1 --retry-all-errors \
+              "http://127.0.0.1:5000/$page" || { docker logs trial-run; exit 1; }
+          done
+
+      - name: Scan its image
+        run: |
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 trial-run:latest

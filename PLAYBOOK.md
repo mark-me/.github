@@ -116,7 +116,7 @@ One per release on the roadmap, a hotfix too, named `vX.Y.Z`, with the descripti
 - **A feature** gets an issue labelled `feature`, with the release's milestone. Its body: `**Design:** [<Feature>](<page>) · release [vX.Y.Z](<roadmap anchor>)`, a sentence that the page holds the design and the issue the work, then `## Why` and `## Done when` from the page. The page stays the design; the checklist is ticked in the issue.
 - **A known issue** gets an issue labelled `bug`, plus `decision` when it waits for a choice. Its body: what goes wrong and its impact, `**Risk:** <level> · [Known issues](<page>#<section>)`, and `**Decision:** <the question>` where there is one. It is on the project board, and gets the milestone the owner chooses (see [the flow](#4-the-flow)).
 - Links from GitHub to the docs use the site's real addresses, ending in `/` (see [directory URLs](#1-the-docs-say-what-the-project-does)).
-- **Issue forms**: each repository has its own Bug and Feature forms, made from the ones in this repository: the same questions, with links to its own known issues, decisions, roadmap and functional design, a list of its parts, where its version is shown, and `projects:` for its board. Its `config.yml` switches blank issues off and links to the private report of a vulnerability and to the docs. The forms here are the starting point; they cannot link to a project.
+- **Issue forms**: each repository has its own Bug and Feature forms, made from the ones in this repository: the same questions, with links to its own known issues, decisions, roadmap and functional design, a list of its parts, where its version is shown, and `projects:` for its board. Its `config.yml` switches blank issues off and links to the private report of a vulnerability and to the docs. The forms here cannot link to a project; the ones in the [template](template) do, and are the starting point.
 - **The pull request template** in this repository is used by every repository without its own. A repository has its own only for what is particular to it, such as browser tests or translations, and keeps the shared questions.
 - **Security**: private vulnerability reporting is switched on, and `SECURITY.md` says which versions get fixes, how to report privately, what to expect, and what is in scope.
 
@@ -243,7 +243,7 @@ What holds in every repository, on top of the repository's own `CLAUDE.md`:
 
 ## Bringing a repository along
 
-These are the steps in short. The guides go through them in the order that works: [Starting a project](NEW-PROJECT.md) for an empty repository, [Converting a repository](EXISTING-PROJECT.md) for one that exists.
+These are the steps in short. The guides go through them in the order that works: [Starting a project](NEW-PROJECT.md) for a new one, made from the [template](template), [Converting a repository](EXISTING-PROJECT.md) for one that exists.
 
 1. Run `scripts/apply.sh <owner>/<repo> "<Project title>"` from this repository. It sets the labels, the merge settings and private vulnerability reporting, makes the ruleset on the main branch if there is none, makes or updates the board (status, views, readme, link to the repository), and lists what it cannot do itself: the board's workflows that are still off, rules missing from the ruleset, and fields and views the playbook does not have. Running it again is safe.
 2. Do by hand what it lists, and set the required checks of the ruleset: every check that runs on a pull request.
