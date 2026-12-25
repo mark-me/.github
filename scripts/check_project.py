@@ -47,6 +47,7 @@ QUERY = """query($owner: String!, $name: String!) { repository(owner: $owner, na
   labels(first: 100) { nodes { name color description } }
   issues(first: 100, states: OPEN) { pageInfo { hasNextPage } nodes {
     number title milestone { title } labels(first: 20) { nodes { name } }
+    parent { number title state milestone { title } }
     projectItems(first: 10) { nodes { project { number } } } } }
   refs(refPrefix: "refs/heads/", first: 100) { nodes { name
     associatedPullRequests(first: 1, states: OPEN) { totalCount } } }
@@ -282,6 +283,18 @@ def _branches(facts: dict, light: bool, differs: list[str], owner: list[str]) ->
             owner.append(f"The branch {name} has work that is not merged, and no open pull request.")
 
 
+def _task(issue: dict, feature: dict, on_board: bool, differs: list[str]) -> None:
+    """A part of a feature: a sub-issue without a label, which is not on the roadmap by itself."""
+    name = f"#{issue['number']} ({issue['title']}), a task of #{feature['number']},"
+    if not on_board:
+        differs.append(f"{name} is not on the project board.")
+    if issue["milestone"] != feature["milestone"]:
+        wanted = f"the milestone {feature['milestone']['title']}" if feature["milestone"] else "no milestone"
+        differs.append(f"{name} does not have the milestone of its feature: {wanted}.")
+    if feature["state"] == "CLOSED":
+        differs.append(f"{name} is open, while the feature is closed.")
+
+
 def _issues(facts: dict, light: bool, differs: list[str], owner: list[str]) -> None:
     texts = facts["texts"]
     roadmap = texts.get("docs/ROADMAP.md" if light else "docs-site/docs/project/roadmap.md") or ""
@@ -294,10 +307,15 @@ def _issues(facts: dict, light: bool, differs: list[str], owner: list[str]) -> N
     for issue in facts["issues"]["nodes"]:
         number, kinds = issue["number"], {label["name"] for label in issue["labels"]["nodes"]}
         name = f"#{number} ({issue['title']})"
+        on_board = not boards or bool(boards & {item["project"]["number"] for item in issue["projectItems"]["nodes"]})
+        feature = issue["parent"]
+        if feature and not kinds & {"bug", "feature"}:
+            _task(issue, feature, on_board, differs)
+            continue
         if not kinds & {"bug", "feature"}:
             owner.append(f"{name} has neither the label bug nor feature.")
             continue
-        if boards and not boards & {item["project"]["number"] for item in issue["projectItems"]["nodes"]}:
+        if not on_board:
             differs.append(f"{name} is not on the project board.")
         if number not in issues_in(roadmap):
             differs.append(f"{name} is not on the roadmap.")

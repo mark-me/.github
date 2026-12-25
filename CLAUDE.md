@@ -2,7 +2,7 @@
 
 This repository holds the playbook, the rules for running the projects of mark-me, and the scripts and files that apply it. The [README](README.md) says who it is for and what it assumes. Mark owns it and decides; you work in it as an assistant.
 
-Follows the playbook, version 2.6 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form: without the parts about an app ([D4](docs/DECISIONS.md#d4)). Read both before you change anything. What follows is particular to this repository.
+Follows the playbook, version 2.7 ([PLAYBOOK.md](PLAYBOOK.md)), in the light form: without the parts about an app ([D4](docs/DECISIONS.md#d4)). Read both before you change anything. What follows is particular to this repository.
 
 ## The repository
 

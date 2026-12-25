@@ -322,6 +322,13 @@ A file with instructions that Claude Code reads by itself when a task calls for 
 <!-- squash or rebase merging|squash or rebase -->
 Two other ways to merge, which rewrite the commits of a branch. These projects do not use them.
 
+## Sub-issue
+
+<!-- sub-issues|sub-issue -->
+An issue that belongs to another issue, such as one task of a large feature.
+
+GitHub shows on the main issue how many of its sub-issues are done.
+
 ## Tag
 
 <!-- tags|tag -->
