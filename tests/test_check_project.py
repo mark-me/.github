@@ -39,8 +39,14 @@ KNOWN = f"""# Known issues
 def issue(number: int, label: str = "bug", milestone: str | None = "v1.1.0", board: int = 7) -> dict:
     return {
         "number": number, "title": "A title", "milestone": milestone and {"title": milestone},
-        "labels": {"nodes": [{"name": label}]}, "projectItems": {"nodes": [{"project": {"number": board}}]},
+        "labels": {"nodes": [{"name": label}] if label else []}, "parent": None, "projectItems": {"nodes": [{"project": {"number": board}}]},
     }
+
+
+def task(number: int, state: str = "OPEN", of: str | None = "v1.1.0", **kwargs) -> dict:
+    """A part of feature #9, which has the milestone *of*."""
+    feature = {"number": 9, "title": "A feature", "state": state, "milestone": of and {"title": of}}
+    return {**issue(number, label="", **kwargs), "parent": feature}
 
 
 def branch(name: str, pulls: int = 0) -> dict:
@@ -200,6 +206,27 @@ jobs:
     def test_a_bug_with_a_milestone_that_is_not_planned(self):
         self.facts["issues"]["nodes"][1] = issue(3)
         self.assert_one("#3", "Not planned yet", "v1.1.0")
+
+    def test_a_task_of_a_feature_is_only_on_github(self):
+        self.facts["issues"]["nodes"] += [task(4), task(5, of=None, milestone=None)]
+        self.test_nothing_differs()
+
+    def test_a_task_that_differs(self):
+        for wrong, words in (
+            (task(4, board=99), ("#4", "#9", "board")),
+            (task(4, milestone=None), ("#4", "milestone v1.1.0")),
+            (task(4, of=None), ("#4", "no milestone")),
+            (task(4, state="CLOSED"), ("#4", "the feature is closed")),
+        ):
+            with self.subTest(words):
+                self.facts = as_the_playbook_says()
+                self.facts["issues"]["nodes"].append(wrong)
+                self.assert_one(*words)
+
+    def test_a_known_issue_below_a_feature_is_still_a_known_issue(self):
+        self.facts["issues"]["nodes"].append({**task(4), "labels": {"nodes": [{"name": "bug"}]}})
+        differs, _ = look(self.facts)
+        self.assertEqual(len(differs), 2, differs)  # Not on the roadmap, nor on the known issues page
 
     def test_a_closed_issue_that_still_shows_as_open(self):
         self.facts["issues"]["nodes"].pop(0)
