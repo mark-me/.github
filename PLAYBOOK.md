@@ -21,7 +21,7 @@ Three things have a [version numberⓘ](docs/GLOSSARY.md#version-number "The thr
 
 | What | Its number goes up when | Find it |
 | ---- | ----------------------- | ------- |
-| This [playbookⓘ](docs/GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md."), such as 2.7 | a rule changes | below, and in the `CLAUDE.md` of a project: the version that project follows |
+| This [playbookⓘ](docs/GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md."), such as 2.8 | a rule changes | below, and in the `CLAUDE.md` of a project: the version that project follows |
 | The [shared actions](#shared-actions), such as v1.0.0 | one of these steps changes | on the [releasesⓘ](docs/GLOSSARY.md#release "A numbered version for users, such as v1.2.0, with its own Docker image.") page of this [repositoryⓘ](docs/GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") |
 | An app, such as Mixtape Society v1.0.0 | the owner publishes a new version for users | on the releases page and in the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") of that project |
 
@@ -29,7 +29,7 @@ So a new version of the playbook changes how an app is worked on, not the app it
 
 The versions of the playbook:
 
-**Version 2.7** · 2026-12-25
+**Version 2.8** · 2026-12-27
 
 | Version | What changed, and what to do in a project |
 | ------- | ------------ |
@@ -42,6 +42,7 @@ The versions of the playbook:
 | 2.5 | The [actionsⓘ](docs/GLOSSARY.md#action "A ready-made step that a workflow uses, such as installing a tool.") `install-trivy`, `install-gitleaks` and `changed-paths` are [shared](#shared-actions): they live in this repository, once. In a project: use them in the workflows, [pinnedⓘ](docs/GLOSSARY.md#pinned "Fixed to one exact version, so that nothing changes until somebody updates it.") to the [commitⓘ](docs/GLOSSARY.md#commit "A saved set of changes in a repository, with a message that says what they are.") of their newest version, give `changed-paths` the files that count as documentation where they differ from its default, and remove the repository's own copies and the [gitleaksⓘ](docs/GLOSSARY.md#gitleaks "A scanner that looks for passwords and keys in all the commits of a repository.") version in `security.yml`. |
 | 2.6 | How [a release](#a-release) is made, as the projects did it already. In a project: nothing to change; the next release follows it. |
 | 2.7 | A feature that takes more than one pull request is split into [tasks](#tasks), as [sub-issuesⓘ](docs/GLOSSARY.md#sub-issue "An issue that belongs to another issue, such as one task of a large feature."). In a project: split the planned features of the next release that need it. |
+| 2.8 | Before a release, the code that changed since the last one is [reviewed](#the-review-before-a-release) as a whole, for repetition and for parts that do each other's work. In a project: say in its `CLAUDE.md` where the code is, which parts it has and what each may use, and where a mistake costs the most. |
 
 ## 1. The docs say what the project does
 
@@ -241,17 +242,32 @@ The picture shows only how the [assistantⓘ](docs/GLOSSARY.md#assistant "The AI
 
 A release is made from the main branch, when every line of the release on the roadmap is ticked and its milestone has no open issue. An issue that is not done moves to another milestone first, and the owner chooses which.
 
-1. **Prepare it** on a branch `release/vX.Y.Z`, in one pull request that changes no behaviour:
+1. **Review the code** that changed since the last release: [the review before a release](#the-review-before-a-release).
+2. **Prepare it** on a branch `release/vX.Y.Z`, in one pull request that changes no behaviour:
     - `changelog.md`: what stands under **Unreleased** goes under the version, with its date. Check whether it needs **⚠️ Update notes**.
     - The feature pages of the release are **Released**, in `features/index.md` too.
     - `roadmap.md`: the section of the release goes away. Links to its [anchorⓘ](docs/GLOSSARY.md#anchor "The name of a place in a page, to which a link can lead, such as #v110.") go to the changelog.
     - The [version numberⓘ](docs/GLOSSARY.md#version-number "The three numbers of a version: in 2.5.1, major is 2, minor is 5 and patch is 1."), wherever the [repositoryⓘ](docs/GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") keeps one, and what else its `CLAUDE.md` asks for, such as the data for an upgrade test.
-2. **Run all the tests** on that branch. The [checksⓘ](docs/GLOSSARY.md#check "The result of an automatic test on a pull request, which GitHub shows as green (passed) or red (failed).") of the pull request skip the tests when only documentation changes, as it often does here.
-3. **The owner merges it**, and says that it may be released.
-4. **[Tagⓘ](docs/GLOSSARY.md#tag "A name for one fixed commit or image, such as v1.2.0, or latest for the newest image.") the [merge commitⓘ](docs/GLOSSARY.md#merge-commit "The commit that a merge adds, which joins the branch to the main branch and keeps its separate commits.")** with `vX.Y.Z` and [pushⓘ](docs/GLOSSARY.md#push "Sending commits from your computer to GitHub.") the tag. That runs every test again, builds and scans [the image](#images), and publishes it. When it fails, nothing is published: fix it on the main branch first.
-5. **Finish it** when the [imageⓘ](docs/GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") is there: the GitHub release, with the text of the changelog, and the milestone is closed.
+3. **Run all the tests** on that branch. The [checksⓘ](docs/GLOSSARY.md#check "The result of an automatic test on a pull request, which GitHub shows as green (passed) or red (failed).") of the pull request skip the tests when only documentation changes, as it often does here.
+4. **The owner merges it**, and says that it may be released.
+5. **[Tagⓘ](docs/GLOSSARY.md#tag "A name for one fixed commit or image, such as v1.2.0, or latest for the newest image.") the [merge commitⓘ](docs/GLOSSARY.md#merge-commit "The commit that a merge adds, which joins the branch to the main branch and keeps its separate commits.")** with `vX.Y.Z` and [pushⓘ](docs/GLOSSARY.md#push "Sending commits from your computer to GitHub.") the tag. That runs every test again, builds and scans [the image](#images), and publishes it. When it fails, nothing is published: fix it on the main branch first.
+6. **Finish it** when the [imageⓘ](docs/GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") is there: the GitHub release, with the text of the changelog, and the milestone is closed.
 
 A released version is never changed. If something is wrong with it, a new version follows: the next release, or [a hotfix](#a-hotfix).
+
+### The review before a release
+
+Each pull request can look right by itself, while two of them solve the same thing in their own way. So the code is looked at as a whole before a release. It is no part of [a hotfix](#a-hotfix).
+
+- **When**: when every line of the release is ticked, and before the branch `release/vX.Y.Z`, as that one changes no behaviour.
+- **What**: the code that changed since the tag of the last release (`git diff <tag>...origin/<main branch>`, for the folder with the code), next to the code it resembles. Not all the code: that gives remarks nobody asked for.
+- **Repetition** (*Don't repeat yourself*, DRY): a rule that is in more than one place. Code that only looks alike, and changes for other reasons, stays apart.
+- **Work of another part** (*Separation of concerns*, SoC): the web part has a rule that belongs to the code below it, or that code knows about the web part. A route reads the request and gives the answer, and a [templateⓘ](docs/GLOSSARY.md#template "Files to start from, with names that are replaced by those of your own project.") only shows; what is decided or worked out is in a module that can be tested without them.
+- **When a module is split**: when its parts change for different reasons, and the others then need to know less of it. Its length is a reason to look at it, never a reason to split it.
+- **What is small and safe** goes in a pull request of its own that changes no behaviour. **What is larger** becomes an issue, and the owner chooses its milestone. Only a real fault holds up the release.
+- **Where a mistake costs the most**, such as where the app removes or overwrites data, is in the repository's `CLAUDE.md`, with the tests to run after a change there. Change as little as possible there right before a release.
+
+The owner hears what was found, also when that is nothing.
 
 ### A hotfix
 
