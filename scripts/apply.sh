@@ -23,6 +23,7 @@ owner=${repo%%/*}
 here=$(cd "$(dirname "$0")/.." && pwd)
 
 statuses=("Backlog" "Ready" "In progress" "In review" "Done")
+colours=("GRAY" "BLUE" "YELLOW" "PURPLE" "GREEN")
 visible=("Title" "Status" "Labels" "Milestone" "Linked pull requests")
 
 gql() { gh api graphql "$@"; }
@@ -92,22 +93,36 @@ echo "project: $title is https://github.com/users/$owner/projects/$number, publi
 
 project=$(gql -f query="{user(login:\"$owner\"){projectV2(number:$number){id
     items(first:1){totalCount}
-    fields(first:50){nodes{... on ProjectV2FieldCommon{id name} ... on ProjectV2SingleSelectField{options{name}}}}
+    fields(first:50){nodes{... on ProjectV2FieldCommon{id name} ... on ProjectV2SingleSelectField{options{id name color description}}}}
     views(first:50){nodes{id name}}}}}" --jq .data.user.projectV2)
 project_id=$(jq -r .id <<<"$project")
 field() { jq -r --arg n "$1" '.fields.nodes[] | select(.name == $n) | .id' <<<"$project"; }
 
-# Status: the options are only replaced on an empty board, as replacing them clears every item's status
-want=$(printf '%s\n' "${statuses[@]}" | jq -R . | jq -sc .)
-have=$(jq -c '[.fields.nodes[] | select(.name == "Status") | .options[].name]' <<<"$project")
-if [[ $want == "$have" ]]; then
-    echo "status: as in the playbook"
+# Status: other statuses are only replaced on an empty board, as that clears every item's status. A
+# colour can change at any time: the ids go along, so every item keeps its status
+want=$(jq -nc '[$ARGS.positional | .[:length/2] as $names | .[length/2:] as $colours
+    | range($names | length) | {name: $names[.], color: $colours[.], description: ""}]' \
+    --args "${statuses[@]}" "${colours[@]}")
+have=$(jq -c '[.fields.nodes[] | select(.name == "Status") | .options[]]' <<<"$project")
+names() { jq -c 'map(.name)' <<<"$1"; }
+set_statuses() {  # options
+    jq -n --arg field "$(field Status)" --argjson options "$1" '{
+        query: "mutation($field:ID!,$options:[ProjectV2SingleSelectFieldOptionInput!]){updateProjectV2Field(input:{fieldId:$field,singleSelectOptions:$options}){projectV2Field{... on ProjectV2FieldCommon{name}}}}",
+        variables: {field: $field, options: $options}}' | gql --input - >/dev/null
+}
+if [[ $(names "$want") == "$(names "$have")" ]]; then
+    if [[ $(jq -c 'map(.color)' <<<"$want") == "$(jq -c 'map(.color)' <<<"$have")" ]]; then
+        echo "status: as in the playbook"
+    else
+        set_statuses "$(jq -nc --argjson want "$want" --argjson have "$have" \
+            '[$have, $want] | transpose | map(.[0] + {color: .[1].color})')"
+        echo "status: gave them the colours of the playbook"
+    fi
 elif [[ $(jq .items.totalCount <<<"$project") == 0 ]]; then
-    options=$(printf '{name:"%s",color:GRAY,description:""},' "${statuses[@]}")
-    gql -f query="mutation{updateProjectV2Field(input:{fieldId:\"$(field Status)\",singleSelectOptions:[${options%,}]}){projectV2Field{... on ProjectV2FieldCommon{name}}}}" >/dev/null
+    set_statuses "$want"
     echo "status: set to ${statuses[*]}"
 else
-    echo "status: WARNING the board has items and its statuses are $have; change them by hand to $want"
+    echo "status: WARNING the board has items and its statuses are $(names "$have"); change them by hand to $(names "$want")"
 fi
 
 # Views

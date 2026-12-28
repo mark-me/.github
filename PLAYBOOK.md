@@ -21,7 +21,7 @@ Three things have a [version numberⓘ](docs/GLOSSARY.md#version-number "The thr
 
 | What | Its number goes up when | Find it |
 | ---- | ----------------------- | ------- |
-| This [playbookⓘ](docs/GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md."), such as 2.8 | a rule changes | below, and in the `CLAUDE.md` of a project: the version that project follows |
+| This [playbookⓘ](docs/GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md."), such as 2.9 | a rule changes | below, and in the `CLAUDE.md` of a project: the version that project follows |
 | The [shared actions](#shared-actions), such as v1.0.0 | one of these steps changes | on the [releasesⓘ](docs/GLOSSARY.md#release "A numbered version for users, such as v1.2.0, with its own Docker image.") page of this [repositoryⓘ](docs/GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") |
 | An app, such as Mixtape Society v1.0.0 | the owner publishes a new version for users | on the releases page and in the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") of that project |
 
@@ -29,7 +29,7 @@ So a new version of the playbook changes how an app is worked on, not the app it
 
 The versions of the playbook:
 
-**Version 2.8** · 2026-12-27
+**Version 2.9** · 2026-12-28
 
 | Version | What changed, and what to do in a project |
 | ------- | ------------ |
@@ -43,6 +43,7 @@ The versions of the playbook:
 | 2.6 | How [a release](#a-release) is made, as the projects did it already. In a project: nothing to change; the next release follows it. |
 | 2.7 | A feature that takes more than one pull request is split into [tasks](#tasks), as [sub-issuesⓘ](docs/GLOSSARY.md#sub-issue "An issue that belongs to another issue, such as one task of a large feature."). In a project: split the planned features of the next release that need it. |
 | 2.8 | Before a release, the code that changed since the last one is [reviewed](#the-review-before-a-release) as a whole, for repetition and for parts that do each other's work. In a project: say in its `CLAUDE.md` where the code is, which parts it has and what each may use, and where a mistake costs the most. |
+| 2.9 | The statuses of the project board each have [a colour](#the-project-board), the same on every board. In a project: run `apply.sh`; every item keeps its status. |
 
 ## 1. The docs say what the project does
 
@@ -201,7 +202,7 @@ What the workflows of the projects have in common is in [`actions/`](actions) of
 
 One public project per repository, linked to it, named after the project, described as "Roadmap: features, known issues and releases", with a readme that links to the roadmap, the known issues and the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") on the [docs siteⓘ](docs/GLOSSARY.md#docs-site "The website with the documentation of a project, made from its Markdown files.").
 
-- **Status**: Backlog, Ready, In progress, In review, Done.
+- **Status**: Backlog (grey), Ready (blue), In progress (yellow), In review (purple), Done (green).
 - **Views**: *Everything* (a table of all items), *Features* (a board, `label:feature`) and *Known issues* (a table, `label:bug`), each showing Title, Status, Labels, Milestone and Linked pull requests.
 - **No other fields or views**: what a release holds is its milestone, and the order of work is the roadmap's.
 - **Workflows**, switched on by hand in the board's **⋯ → Workflows** (the [APIⓘ](docs/GLOSSARY.md#api "The way in which a program, instead of a person on the website, uses a service such as GitHub.") can't): Item added to project → Backlog; Pull request linked to issue → In review; Item closed → Done; Pull request merged → Done; Auto-add to project with `repo:<owner>/<repo> is:issue`.
