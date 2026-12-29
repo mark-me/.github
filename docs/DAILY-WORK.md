@@ -29,7 +29,7 @@ Claude asks first before it [commitsⓘ](GLOSSARY.md#commit "A saved set of chan
 
 - **Every Monday, [Dependabotⓘ](GLOSSARY.md#dependabot "A service of GitHub that opens pull requests with new versions of the packages, actions and base images a project uses.")** (a GitHub service) opens pull requests that update the [packagesⓘ](GLOSSARY.md#package "Ready-made code of others that an app uses, such as Flask.") the project uses. Merge them when the [checksⓘ](GLOSSARY.md#check "The result of an automatic test on a pull request, which GitHub shows as green (passed) or red (failed).") are green. For a new [major versionⓘ](GLOSSARY.md#version-number "The three numbers of a version: in 2.5.1, major is 2, minor is 5 and patch is 1."), such as 2.x to 3.0, read first what changed: it can break something.
 - **Every Monday, the published [Docker imageⓘ](GLOSSARY.md#image "A package with an app and everything it needs to run, which others start with Docker.") is renewed and scanned.** The newest release is built again with the latest security fixes of Debian, and the image is checked for known [vulnerabilitiesⓘ](GLOSSARY.md#vulnerability "A mistake in software that somebody can use to do harm."). When one of these fails, GitHub sends an email; ask Claude to look at it.
-- **The project board** moves an issue to *In review* when a pull request is linked to it, and to *Done* when that is merged.
+- **The project board** moves an issue to *In review* when a pull request is linked to it, and to *Done* when that is merged. Claude sets it to *In progress* when it starts on it.
 
 ## 🆙 Moving to a new version of the playbook
 
