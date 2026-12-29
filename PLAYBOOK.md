@@ -21,7 +21,7 @@ Three things have a [version numberⓘ](docs/GLOSSARY.md#version-number "The thr
 
 | What | Its number goes up when | Find it |
 | ---- | ----------------------- | ------- |
-| This [playbookⓘ](docs/GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md."), such as 2.9 | a rule changes | below, and in the `CLAUDE.md` of a project: the version that project follows |
+| This [playbookⓘ](docs/GLOSSARY.md#playbook "The rules for running the projects of mark-me, in PLAYBOOK.md."), such as 2.10 | a rule changes | below, and in the `CLAUDE.md` of a project: the version that project follows |
 | The [shared actions](#shared-actions), such as v1.0.0 | one of these steps changes | on the [releasesⓘ](docs/GLOSSARY.md#release "A numbered version for users, such as v1.2.0, with its own Docker image.") page of this [repositoryⓘ](docs/GLOSSARY.md#repository "The folder with all files of a project and their whole history, on GitHub and as a copy on your computer.") |
 | An app, such as Mixtape Society v1.0.0 | the owner publishes a new version for users | on the releases page and in the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") of that project |
 
@@ -29,7 +29,7 @@ So a new version of the playbook changes how an app is worked on, not the app it
 
 The versions of the playbook:
 
-**Version 2.9** · 2026-12-28
+**Version 2.10** · 2026-12-29
 
 | Version | What changed, and what to do in a project |
 | ------- | ------------ |
@@ -44,6 +44,7 @@ The versions of the playbook:
 | 2.7 | A feature that takes more than one pull request is split into [tasks](#tasks), as [sub-issuesⓘ](docs/GLOSSARY.md#sub-issue "An issue that belongs to another issue, such as one task of a large feature."). In a project: split the planned features of the next release that need it. |
 | 2.8 | Before a release, the code that changed since the last one is [reviewed](#the-review-before-a-release) as a whole, for repetition and for parts that do each other's work. In a project: say in its `CLAUDE.md` where the code is, which parts it has and what each may use, and where a mistake costs the most. |
 | 2.9 | The statuses of the project board each have [a colour](#the-project-board), the same on every board. In a project: run `apply.sh`; every item keeps its status. |
+| 2.10 | The project board shows [what is being worked on](#4-from-problem-or-idea-to-release): the [assistantⓘ](docs/GLOSSARY.md#assistant "The AI program that works in the projects: Claude Code, which reads and changes files and runs commands when the owner asks.") sets an issue to **In progress** when the work on it starts. In a project: set it for the issues that are being worked on now. |
 
 ## 1. The docs say what the project does
 
@@ -203,6 +204,7 @@ What the workflows of the projects have in common is in [`actions/`](actions) of
 One public project per repository, linked to it, named after the project, described as "Roadmap: features, known issues and releases", with a readme that links to the roadmap, the known issues and the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") on the [docs siteⓘ](docs/GLOSSARY.md#docs-site "The website with the documentation of a project, made from its Markdown files.").
 
 - **Status**: Backlog (grey), Ready (blue), In progress (yellow), In review (purple), Done (green).
+- **Who sets it**: the [assistantⓘ](docs/GLOSSARY.md#assistant "The AI program that works in the projects: Claude Code, which reads and changes files and runs commands when the owner asks.") sets In progress when the work on an issue starts ([section 4](#4-from-problem-or-idea-to-release)), as no workflow of the board can. The workflows below set Backlog, In review and Done.
 - **Views**: *Everything* (a table of all items), *Features* (a board, `label:feature`) and *Known issues* (a table, `label:bug`), each showing Title, Status, Labels, Milestone and Linked pull requests.
 - **No other fields or views**: what a release holds is its milestone, and the order of work is the roadmap's.
 - **Workflows**, switched on by hand in the board's **⋯ → Workflows** (the [APIⓘ](docs/GLOSSARY.md#api "The way in which a program, instead of a person on the website, uses a service such as GitHub.") can't): Item added to project → Backlog; Pull request linked to issue → In review; Item closed → Done; Pull request merged → Done; Auto-add to project with `repo:<owner>/<repo> is:issue`.
@@ -235,7 +237,8 @@ The picture shows only how the [assistantⓘ](docs/GLOSSARY.md#assistant "The AI
     4. Anything else: the next planned release, or a later one whose theme it fits better.
 - **It is planned**: the milestone on its issue, and its line on the roadmap under that release. Until the owner has chosen, or when the choice is no milestone yet, the line is under **Not planned yet**.
 - **A feature is planned**: a [design pageⓘ](docs/GLOSSARY.md#functional-design "The pages that describe what each feature does for the user, written before it is built."), a `feature` issue with the milestone, and a line on the roadmap linking both. One that takes more than one [pull requestⓘ](docs/GLOSSARY.md#pull-request "A proposal on GitHub to add the changes of a branch to the main branch, where they are checked and reviewed first.") is split into [tasks](#tasks) when it is planned. An idea, or a direction for later, is not split yet: it has no design to split.
-- **It is fixed or built**: one [branchⓘ](docs/GLOSSARY.md#branch "A separate line of work in a repository, in which changes are made without touching the approved code.") per fix or feature, from the main branch (a [hotfixⓘ](docs/GLOSSARY.md#hotfix "An extra release with only the fix for a serious problem in a released version, such as v1.0.1 after v1.0.0.") starts [from a release](#a-hotfix)). The pull request says `Closes #N`; it removes the [known issueⓘ](docs/GLOSSARY.md#known-issue "A problem that has been found and is not fixed yet, recorded on the known issues page and in an issue.")'s row and its known-gap line, ticks the roadmap line, updates the feature page's status, and adds the change to the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") under Unreleased. The board moves the issue to Done when it is [mergedⓘ](docs/GLOSSARY.md#merge "Adding the changes of a pull request to the main branch.").
+- **Work on it starts**: before the first change, the assistant sets the issue to **In progress** on the project board. For a task, the feature it belongs to is set too, and stays there until its last task is [mergedⓘ](docs/GLOSSARY.md#merge "Adding the changes of a pull request to the main branch."). When the work stops for longer, the issue goes back to **Ready**.
+- **It is fixed or built**: one [branchⓘ](docs/GLOSSARY.md#branch "A separate line of work in a repository, in which changes are made without touching the approved code.") per fix or feature, from the main branch (a [hotfixⓘ](docs/GLOSSARY.md#hotfix "An extra release with only the fix for a serious problem in a released version, such as v1.0.1 after v1.0.0.") starts [from a release](#a-hotfix)). The pull request says `Closes #N`; it removes the [known issueⓘ](docs/GLOSSARY.md#known-issue "A problem that has been found and is not fixed yet, recorded on the known issues page and in an issue.")'s row and its known-gap line, ticks the roadmap line, updates the feature page's status, and adds the change to the [changelogⓘ](docs/GLOSSARY.md#changelog "The page that says, per release, what has changed for the user.") under Unreleased. The board moves the issue to Done when it is merged.
 - **A feature with tasks is built** task by task, each on a branch of its own. Each pull request says `Closes` with the number of its task, and does what the line above says for its part: the tests, the docs, and the changelog when the user notices it. The feature page says **In progress** from the first one on. The last pull request closes the feature too, and only that one ticks the roadmap line and sets the feature page to **Done**.
 - **A decision is made**: the choice goes in the issue; a lasting one goes on `decisions.md` too.
 
